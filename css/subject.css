@@ -18,5 +18,9 @@
 .sfootbar{position:sticky;bottom:-22px;margin:18px -22px -22px;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
   background:var(--card);border-top:1px solid var(--line)}
 #count{display:inline-block;font-size:18px}
+/* player name */
+#player{max-width:160px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field{width:100%;margin-top:8px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}
+.field:focus{border-color:var(--brand)}
 .trow2{display:grid;grid-template-columns:minmax(120px,240px) 1fr 44px;gap:12px;align-items:center;font-size:14px}
 .trow2 .trk{margin:6px 0}

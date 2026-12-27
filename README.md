@@ -15,6 +15,15 @@ Open `index.html` in a browser. There is nothing to install.
 | `js/views/` | Home, history, subject panel, quiz, results, celebration |
 | `archive/` | The earlier single-subject pages and the original files |
 
+## Players and history
+
+A name is asked for before every quiz. Each attempt is saved under that name, tagged with
+practice or test, question types, difficulty and topics. Scores and mastery are per person,
+and the 👤 button at the top switches person. Delete buttons appear only on your own attempts.
+
+History is stored in this browser only (`localStorage`), so people share it only when they use
+the same browser on the same computer. Names have no password: anyone can switch to any name.
+
 ## Adding questions
 
 Edit the subject's file in `data/subjects/`.

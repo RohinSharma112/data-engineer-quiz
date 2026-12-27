@@ -1,8 +1,12 @@
 @media(max-width:640px){
   .sgrid{grid-template-columns:1fr 1fr;gap:10px}
   .subj{padding:14px}.sfoot{flex-direction:column;align-items:flex-start;gap:6px}
-  .att{grid-template-columns:auto 1fr auto}.att .badge{display:none}
+  .att{grid-template-columns:auto 1fr auto 38px;gap:4px 8px}.att .badge{display:none}
   .trow2{grid-template-columns:1fr 70px 40px}
   .topics{grid-template-columns:1fr}
+  .top>div{gap:6px}
+  .top .btn{padding:6px 4px;white-space:nowrap}
+  .top b{white-space:normal;font-size:13px;line-height:1.25}
+  #player{max-width:90px}
 }
 @media(max-width:420px){.sgrid{grid-template-columns:1fr}}

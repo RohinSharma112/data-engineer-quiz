@@ -9,4 +9,4 @@ function level(p,s){
 const topicLevel=p=>p>=80?['Strong','var(--ok)']:p>=60?['Proficient','var(--ok)']:p>=40?['Developing','var(--warn)']:['Needs work','var(--bad)'];
 const links=a=>`<div class="links">${a.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join('')}</div>`;
 const seg=(name,items,isOn)=>`<div class="seg" data-seg="${name}">${items.map(([v,l])=>`<button type="button" data-v="${v}" class="${isOn(String(v))?'on':''}" aria-pressed="${isOn(String(v))}">${l}</button>`).join('')}</div>`;
-const chart=(list,hueOf)=>`<div class="chart">${list.map((h,k)=>`<div title="${esc(h.d)} · ${h.n} questions · ${h.p}%"><span>${h.p}%</span><i style="height:${h.p*.82}%;--bh:${hueOf(h)};animation-delay:${k*35}ms"></i>${h.s?`<em>${h.s.cfg.icon}</em>`:''}</div>`).join('')}</div>`;
+const chart=(list,hueOf)=>`<div class="chart">${list.map((h,k)=>`<div title="${h.u?esc(h.u)+' · ':''}${esc(h.d)} ·${h.n} questions · ${h.p}%"><span>${h.p}%</span><i style="height:${h.p*.82}%;--bh:${hueOf(h)};animation-delay:${k*35}ms"></i>${h.s?`<em>${h.s.cfg.icon}</em>`:''}</div>`).join('')}</div>`;

@@ -1,6 +1,8 @@
 /* ---------------- LAUNCH: subject zooms to the centre ---------------- */
 function launch(s,qs,instant){
-  if(!qs.length)return;
+  if(qs.length)askName('Who is taking this quiz?','Start →',()=>splash(s,qs,instant));
+}
+function splash(s,qs,instant){
   if($('#sheet').open)$('#sheet').close();
   const go=()=>begin(s,qs,instant);
   if(RM)return go();

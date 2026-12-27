@@ -1,6 +1,6 @@
 /* ---------------- QUIZ ---------------- */
 function begin(s,qs,instant){
-  run={s,instant,i:0,ans:[],draft:[],flag:new Set(),start:Date.now(),streak:0,best:0,
+  run={s,instant,u:player,i:0,ans:[],draft:[],flag:new Set(),start:Date.now(),streak:0,best:0,
     qs:qs.map(q=>{
       const c={...q};
       if(!c.type)c.idx=shuffle(c.o.map((_,i)=>i));

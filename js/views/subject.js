@@ -1,5 +1,5 @@
 /* ---------------- SUBJECT SHEET (flies to the centre) ---------------- */
-let sheetOrigin=null,closing=false;
+let sheetOrigin=null,closing=false,sheetDirty=false;
 const sheetFrom=(sheet,el)=>{
   const d=sheet.getBoundingClientRect(),o=el&&el.isConnected?el.getBoundingClientRect():null;
   return o?`translate(${o.left+o.width/2-d.left-d.width/2}px,${o.top+o.height/2-d.top-d.height/2}px) scale(${o.width/d.width},${o.height/d.height})`:'scale(.7)';
@@ -24,7 +24,7 @@ function openSheet(id,tab,origin){
 }
 function closeSheet(){
   const sheet=$('#sheet');if(!sheet.open||closing)return;closing=true;
-  const done=()=>{closing=false;sheet.close();const o=sheetOrigin;if(o&&o.isConnected&&o.focus)o.focus({preventScroll:true})};
+  const done=()=>{closing=false;sheet.close();const o=sheetOrigin;if(o&&o.isConnected&&o.focus)o.focus({preventScroll:true});if(sheetDirty){sheetDirty=false;home()}};
   const a=anim(sheet,[{transform:'none',opacity:1},{transform:sheetFrom(sheet,sheetOrigin),opacity:0}],{duration:260,easing:'ease-in'});
   if(a)a.onfinish=done;else done();
 }
@@ -43,15 +43,16 @@ function sheetTab(s,tab){
 }
 function subjectHistory(s,body){
   const x=stats(s),st=x.st;
-  if(!x.attempts){body.innerHTML='<div class="empty"><div>🗂️</div><p class="muted">No attempts for this subject yet.</p></div>';return}
-  const recent=st.hist.slice(-12);
-  body.innerHTML=`${chart(recent,()=>s.cfg.hue)}
-    <div class="tablewrap"><table><tr><th>Date</th><th>Questions</th><th>Score</th><th>Rating</th></tr>
-    ${recent.slice().reverse().map(h=>`<tr><td>${esc(h.d)}</td><td>${h.n}</td><td>${h.p}%</td><td>${esc(h.l)}</td></tr>`).join('')}</table></div>
+  if(!x.attempts){body.innerHTML=`<div class="empty"><div>🗂️</div><p class="muted">No attempts for this subject yet${player?' by '+esc(player):''}.</p></div>`;return}
+  const recent=allHist().filter(h=>h.s===s&&userOf(h)===player).slice(-12),newest=recent.slice().reverse();
+  body.innerHTML=`${chart(recent.map(h=>h.raw),()=>s.cfg.hue)}
+    ${attRows(newest)}
     <h3 style="margin-top:18px">Topic mastery</h3>
     ${s.topics.map(t=>{const p=st.tp[t.id];return `<div class="trow2"><span>${esc(t.name)}${p===100?' ⭐':''}</span><div class="trk" style="--c:${p===undefined?'var(--line)':topicLevel(p)[1]}"><i style="width:${p||0}%"></i></div><span class="small muted">${p===undefined?'–':p+'%'}</span></div>`}).join('')}
-    <button class="btn sec sm" id="sclr" style="margin-top:14px">Clear this subject's history</button>`;
-  $('#sclr').onclick=()=>ask('Clear history?',`This removes past attempts and topic scores for ${s.name.replace(/&amp;/g,'&')}.`,'Clear',()=>{const v=load(s);v.hist=[];v.tp={};save(s,v);sheetTab(s,'history')});
+    <button class="btn sec sm" id="sclr" style="margin-top:14px">${deleteLabel()} for this subject</button>`;
+  const after=()=>{sheetDirty=true;sheetTab(s,'history')};
+  bindDelete(body,newest,after);
+  $('#sclr').onclick=()=>askDeleteMine([s],plain(s.name),after);
 }
 
 const poolOf=(s,st,kind=st.kind)=>s.all.filter(q=>st.sel.includes(q.t)&&st.diffs.includes(q.d)&&(kind==='all'||(kind==='hands')===isHands(q)));
@@ -64,7 +65,7 @@ function setupTab(s,body){
     <div class="topics">${s.topics.map((t,k)=>{const p=st.tp[t.id],on=st.sel.includes(t.id),lab=s.hands.some(q=>q.t===t.id);
       return `<button type="button" class="tchip ${on?'on':''}" data-t="${t.id}" aria-pressed="${on}" style="--i:${Math.min(k,20)}">
         <span class="tick">✓</span><span class="tname">${esc(t.name)}<small>${count(t.id)} q${lab?' · 🧪':''}${p===undefined?'':' · '+p+'%'+(p===100?' ⭐':'')}</small></span></button>`}).join('')}</div>
-    <details class="selfbox"><summary class="muted small">Rate yourself first (optional)</summary>
+    <details class="selfbox"><summary class="muted small">Rate yourself first (optional)${player?' · saved for '+esc(player):''}</summary>
       ${s.topics.map(t=>`<div class="self" data-self="${t.id}"><span>${esc(t.name)}</span>${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${st.self[t.id]===n?'on':''}" title="${SELF[n-1]}" aria-label="${esc(t.name)}: ${SELF[n-1]}">${n}</button>`).join('')}</div>`).join('')}</details>
     <div class="opts-grid">
       <div><div class="lbl">Question type</div>${seg('kind',[['all','Mixed'],['mc','Choice'],['hands','Hands-on']],v=>st.kind===v)}</div>
@@ -74,14 +75,14 @@ function setupTab(s,body){
     </div>
     <div class="modes">
       <button type="button" class="mode ${st.instant?'on':''}" data-mode="1" aria-pressed="${st.instant}"><b>🎓 Practice mode</b><span class="muted small">Instant feedback and explanations.</span></button>
-      <button type="button" class="mode ${st.instant?'':'on'}" data-mode="0" aria-pressed="${!st.instant}"><b>⏱️ Exam mode</b><span class="muted small">Review everything at the end.</span></button>
+      <button type="button" class="mode ${st.instant?'':'on'}" data-mode="0" aria-pressed="${!st.instant}"><b>⏱️ Test mode</b><span class="muted small">Review everything at the end.</span></button>
     </div>
     <div class="sfootbar"><div><b id="count"></b><div class="muted small" id="countSub"></div></div>
       <div class="row"><button class="btn sec" id="lab">🧪 Hands-on lab</button><button class="btn" id="start">Start test →</button></div></div>`;
   const upd=()=>{
     const n=poolOf(s,st).length,c=st.cap==='all'?n:Math.min(n,+st.cap),h=poolOf(s,st,'hands').length;
     $('#count').textContent=`${c} question${c===1?'':'s'}`;
-    $('#countSub').textContent=c?`${st.sel.length} topic${st.sel.length===1?'':'s'} · ${st.instant?'practice':'exam'} mode`:'Pick a topic, difficulty and type';
+    $('#countSub').textContent=c?`${st.sel.length} topic${st.sel.length===1?'':'s'} · ${st.instant?'practice':'test'} mode`:'Pick a topic, difficulty and type';
     $('#selN').textContent=`${st.sel.length}/${s.topics.length}`;
     $('#start').disabled=!c;$('#lab').disabled=!h;$('#lab').textContent=`🧪 Hands-on lab (${h})`;
   };

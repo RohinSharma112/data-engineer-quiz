@@ -11,6 +11,7 @@ function home(v){
   $('#app').innerHTML=`
   <div class="hero slide"><h1>Data Engineering Quiz Hub</h1>
     <p>Pick a subject, practise with questions and hands-on labs, and watch your mastery grow.</p>
+      ${player?`<p class="small" style="margin-top:8px">👤 Showing progress for <b>${esc(player)}</b></p>`:''}
     <div class="stats">
       <div class="stat"><b>${total}</b><span>questions</span></div>
       <div class="stat"><b>${hands}</b><span>hands-on labs</span></div>
@@ -26,7 +27,7 @@ function home(v){
   </div>
   <div id="view"></div>`;
   $$('.tabs button').forEach(b=>b.onclick=()=>home(b.dataset.view));
-  if(view==='subjects')subjectsView(all);else historyView(all);
+  if(view==='subjects')subjectsView(all);else historyView();
 }
 function subjectsView(all){
   $('#view').innerHTML=`<div class="sgrid">${all.map(({s,attempts,best,last,mastery,perfect},k)=>`

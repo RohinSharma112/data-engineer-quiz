@@ -10,8 +10,10 @@ function results(){
   const pct=Math.round(got/max*100),lv=level(pct,s),wrong=qs.length-right;
   const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
   const rows=Object.keys(by).map(id=>({id,p:Math.round(by[id].g/by[id].m*100),...by[id]})).sort((a,b)=>a.p-b.p);
-  rows.forEach(r=>st.tp[r.id]=r.p);
-  st.hist.push({d:date,n:qs.length,p:pct,l:lv.n,t:Date.now()});st.hist=st.hist.slice(-30);save(s,st);
+  const mode=run.instant?'practice':'test';
+  addAttempt(s,{d:date,n:qs.length,p:pct,l:lv.n,t:Date.now(),u:run.u,mode,
+    types:[...new Set(qs.map(qt))],diffs:[...new Set(qs.map(q=>q.d))].sort(),
+    tp:Object.fromEntries(rows.map(r=>[r.id,r.p]))});
   run.done=true;
   const topic=id=>s.topics.find(t=>t.id===id);
   const calib=r=>{const me=st.self[r.id];if(!me)return '';const gap=r.p-me*20;
@@ -31,7 +33,7 @@ function results(){
   $('#app').innerHTML=`
   <div class="card slide">
     <div class="score"><div class="ring" style="--p:${pct};--c:${lv.c}"><div><div><b>${pct}%</b><span class="muted small">weighted</span></div></div></div>
-      <div style="flex:1;min-width:240px"><div class="muted small">${s.cfg.icon} ${s.name}</div><div class="lvl" style="color:${lv.c}">${lv.e} ${lv.n}</div><p>${lv.d}</p></div></div>
+      <div style="flex:1;min-width:240px"><div class="muted small">${s.cfg.icon} ${s.name} · 👤 ${esc(run.u)} · ${MODE[mode]}</div><div class="lvl" style="color:${lv.c}">${lv.e} ${lv.n}</div><p>${lv.d}</p></div></div>
     <div class="tiles">
       <div class="tile"><b>${right}/${qs.length}</b><span>correct</span></div>
       <div class="tile"><b>${wrong-skipped}</b><span>incorrect</span></div>
@@ -78,7 +80,7 @@ function results(){
   $('#again').onclick=()=>{home('subjects');openSheet(s.id,'setup',$(`.subj[data-s="${s.id}"]`))};
   $('#hist').onclick=()=>{histFilter=s.id;home('history')};
   $('#copy').onclick=async()=>{
-    const t=`${s.cfg.copy} – ${date}\nOverall: ${pct}% weighted (${right}/${qs.length}) – ${lv.n}\n`+rows.map(r=>`- ${topic(r.id).name}: ${r.p}% (${topicLevel(r.p)[0]})`).join('\n');
+    const t=`${s.cfg.copy} – ${run.u} – ${mode} – ${date}\nOverall: ${pct}% weighted (${right}/${qs.length}) – ${lv.n}\n`+rows.map(r=>`- ${topic(r.id).name}: ${r.p}% (${topicLevel(r.p)[0]})`).join('\n');
     try{await navigator.clipboard.writeText(t);toast('Summary copied ✔')}catch(e){prompt('Copy your summary:',t)}};
   window.scrollTo(0,0);
   if(pct===100)party(s,qs.length);
