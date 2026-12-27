@@ -44,4 +44,6 @@ Difficulty is 1 (easy) to 3 (hard).
 ## Notes
 
 - Scripts load in the order listed in `index.html`. Add a new file there.
+- When you change any file in `css/`, `js/` or `data/`, raise the `?v=` number on every link in
+  `index.html`, so browsers do not keep using their saved copy.
 - SQL labs download SQLite (sql.js) from cdnjs on first use, so they need internet.
