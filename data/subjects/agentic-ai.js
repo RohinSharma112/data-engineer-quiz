@@ -83,7 +83,7 @@ Q('mcp',2,"What message format does MCP use, and what happens first when a conne
 Q('mcp',3,"What is MCP \"sampling\"?",null,
  ["A server asks the client's LLM to generate a completion on its behalf, with the user's approval and without needing its own API key","The model samples rows of a database","A way to sample tokens with temperature","A benchmark for server speed"],
  "Other client features include roots (filesystem boundaries) and elicitation (asking the user for extra input).");
-Q('mcp',3,"Which is an important security consideration when connecting MCP servers?",null,
+Q('mcp',3,"Which of these is an important security consideration when connecting MCP servers?",null,
  ["Tool descriptions and tool results are untrusted input that can contain prompt injection, so use least privilege, human approval for risky actions and trusted servers; remote servers should use proper authorization such as OAuth","Servers are always safe because the protocol is open","Only stdio servers can be attacked","Security is the model provider's job only"],
  "Risks include tool poisoning, over-broad permissions and data exfiltration through chained tools.");
 
@@ -139,7 +139,7 @@ Q('lg',3,"What does the `updates` stream mode emit, compared with `values`?",nul
 Q('li',1,"What is LlamaIndex mainly designed for?",null,
  ["Connecting LLMs to your own data: ingestion, indexing, retrieval and query engines for RAG and agents","Training models","Rendering dashboards","Managing Kubernetes"],
  "It provides readers, node parsers, indexes, retrievers and response synthesizers.");
-Q('li',2,"Which is the typical LlamaIndex data flow?",null,
+Q('li',2,"What is the typical data flow in LlamaIndex?",null,
  ["Documents → nodes (chunks) → index (for example `VectorStoreIndex`) → retriever → query engine","Index → document → table → graph","Nodes → models → tokens → SQL","Prompt → chain → parser → file"],
  "Node parsers (splitters) turn Documents into Nodes with metadata and relationships.");
 Q('li',1,"What does this code do?",
@@ -168,13 +168,13 @@ Q('ag',1,"What is the difference between a workflow and an agent?",null,
 Q('ag',2,"What is the ReAct pattern?",null,
  ["Interleaving reasoning and acting: the model thinks, calls a tool (action), reads the observation, and repeats until it can answer","Reacting to user clicks in a web UI","Retrying failed requests","A UI framework"],
  "It underlies most tool-using agent loops.");
-Q('ag',2,"Which are common components of an agent?",null,
+Q('ag',2,"What are the common components of an agent?",null,
  ["An LLM as planner, tools, memory (short-term context and long-term store), instructions/guardrails and an execution loop","A GPU, a database and a router","A compiler and a linker","Only a prompt"],
  "The environment's feedback (tool results) is what grounds the agent's next step.");
 Q('ag',2,"In the orchestrator-workers pattern, what does the central LLM do?",null,
  ["Dynamically breaks a task into subtasks, delegates them to worker LLMs/tools and synthesises the results","Runs every subtask itself without help","Stores the data","Splits the tasks at design time only"],
  "It differs from parallelisation, where the subtasks are known up front.");
-Q('ag',2,"Which are sensible safeguards for an autonomous agent?",null,
+Q('ag',2,"What are sensible safeguards for an autonomous agent?",null,
  ["Maximum iterations and timeouts, budget limits, argument validation, least-privilege tools and human approval for destructive actions","Unlimited loops so it can finish","Giving it admin credentials","Hiding its logs"],
  "Agents can loop, hallucinate arguments and compound errors, so constrain them.");
 Q('ag',3,"What is indirect prompt injection against an agent?",null,
@@ -208,7 +208,7 @@ Q('sq',1,"Why should the prompt state the SQL dialect and engine (for example Sn
  "Add engine-specific hints such as identifier quoting and preferred functions.");
 
 /* ---------- AI DATA PIPELINES ---------- */
-Q('dp',1,"Which is a typical use of LLMs inside a data pipeline?",null,
+Q('dp',1,"Which of these is a typical use of LLMs inside a data pipeline?",null,
  ["Extracting structured fields from unstructured text such as invoices, emails or tickets, and classifying or enriching records","Replacing the storage layer","Replacing the orchestration scheduler","Compressing Parquet files"],
  "Other uses: summarisation, entity resolution, schema mapping and generating data-quality explanations.");
 Q('dp',2,"How do you make LLM extraction output reliable enough for downstream tables?",null,
@@ -328,7 +328,7 @@ Q('sq',1,"Why show the generated SQL to the user along with the result?",null,
 Q('sq',2,"A database has 800 tables. What is a good way to build the text-to-SQL prompt?",null,
  ["Retrieve only the tables and columns relevant to the question and include their descriptions","Paste every table definition into every request","Include no schema and let the model guess","Include only table row counts"],
  "Schema linking or retrieval reduces cost and confusion between similarly named columns.");
-Q('sq',3,"Which is the strongest way to stop generated SQL from reading rows a user may not see?",null,
+Q('sq',3,"What is the strongest way to stop generated SQL from reading rows that a user is not allowed to see?",null,
  ["Run it under the user's own database permissions, with row-level security enforced by the database","Ask the model politely in the system prompt","Filter the final text answer with a regex","Lower the temperature"],
  "Authorisation must be enforced outside the model; prompts can be bypassed.");
 Q('dp',1,"What is a sensible first step before running an LLM transformation over 10 million rows?",null,
@@ -372,22 +372,22 @@ const CFG={
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- ORDER('tc',2,"Assemble a tool-calling loop.",
+ ORDER('tc',2,"Arrange the lines to build a tool-calling loop.",
  ["messages = [user_question]","reply = model(messages, tools)","while reply.tool_calls:","    messages.append(reply)","    for call in reply.tool_calls:","        messages.append(run_tool(call))","    reply = model(messages, tools)","print(reply.text)"],
  "Each tool result goes back to the model until it stops asking for tools."),
  BUG('rt',2,"Retrieval returns nonsense. Click the faulty line.",
  ["doc_vecs = embed(docs, model='embed-v1')","index.add(doc_vecs, docs)","q_vec = embed(question, model='embed-v2')","hits = index.search(q_vec, k=5)","answer = llm(question, context=hits)"],2,"q_vec = embed(question, model='embed-v1')",
  "Query and documents must be embedded by the same model."),
- ORDER('rt',1,"Put the RAG pipeline in order.",
+ ORDER('rt',1,"Arrange the lines of this RAG pipeline in the correct order.",
  ["docs = load_documents('handbook/')","chunks = split(docs, size=500, overlap=50)","index = vector_store(embed(chunks))","hits = index.search(embed(question), k=5)","answer = llm(question, context=hits)"],
  "Index once, then retrieve and generate for each question."),
- BLANK('lg',2,"Wire up a minimal LangGraph.",
+ BLANK('lg',2,"Complete the code to connect and compile a minimal LangGraph graph.",
 `builder = StateGraph(State)
 builder.add_node("agent", call_model)
 builder.add_edge(___, "agent")
 graph = builder.___()`,
  [['START'],['compile']],"A graph needs an entry edge and must be compiled before use."),
- BLANK('mcp',1,"Discover a server's tools, then invoke one.",
+ BLANK('mcp',1,"Complete the requests that list a server's tools and then call one.",
 `{"jsonrpc": "2.0", "id": 1, "method": "tools/___"}
 {"jsonrpc": "2.0", "id": 2, "method": "tools/___",
  "params": {"name": "search", "arguments": {"q": "trino"}}}`,

@@ -74,7 +74,7 @@ Q('md',1,"What does `{{ ref('stg_orders') }}` do in a model?",null,
 Q('md',2,"Which materialization is the default, and which one builds nothing in the database?",null,
  ["`view` is the default; `ephemeral` models are inlined as CTEs and not built","`table` is the default; `view` builds nothing","`incremental` is the default; `table` builds nothing","`ephemeral` is the default; `view` builds nothing"],
  "Others: table, incremental, materialized_view (on supported adapters). Ephemeral models cannot be queried directly in the warehouse.");
-Q('md',2,"A model has `materialized: view` in `dbt_project.yml` but `{{ config(materialized='table') }}` inside the model file. Which wins?",null,
+Q('md',2,"A model has `materialized: view` in `dbt_project.yml` but `{{ config(materialized='table') }}` inside the model file. Which setting wins?",null,
  ["The in-file `config()` block – the more specific setting overrides the project-level one","The `dbt_project.yml` value","The one that was written first","dbt raises an error"],
  "Precedence from most to least specific: config() in the file, then properties YAML, then `dbt_project.yml` folder configs.");
 Q('md',2,"What does `dbt run --select stg_orders+` run?",null,
@@ -92,12 +92,12 @@ Q('sd',2,"Which data is NOT a good fit for seeds?",null,
  ["Large or frequently changing datasets (use proper ingestion tools instead)","A 50-row mapping of status codes","A list of ISO country codes","A small employee-to-team mapping"],
  "Seeds live in version control and load via INSERTs, so they are slow for big data. Never commit sensitive data as seeds.");
 Q('sd',2,"How do you use a seed called `country_codes` in a model?",null,
- ["`select * from {{ ref('country_codes') }}`","`select * from {{ seed('country_codes') }}`","`select * from {{ source('seeds', 'country_codes') }}`","`select * from seeds.country_codes` only"],
+ ["`select * from {{ ref('country_codes') }}`","`select * from {{ seed('country_codes') }}`","`select * from {{ source('seeds', 'country_codes') }}`","Only with `select * from seeds.country_codes`"],
  "Seeds are referenced with `ref()` like models.");
-Q('sd',2,"A seed column is inferred as the wrong type (for example a zip code loses its leading zero). What do you do?",null,
+Q('sd',2,"A seed column is inferred as the wrong type (for example, a zip code loses its leading zero). How do you fix it?",null,
  ["Set `column_types` in the seed's configuration (for example `zip: varchar`)","Rename the file","Convert the seed to a model","Nothing; dbt always infers correctly"],
  "Configure it in `dbt_project.yml` or the seed's properties YAML.");
-Q('sd',3,"You add a new column to a seed CSV. What is needed for the table in the warehouse to pick it up?",null,
+Q('sd',3,"You add a new column to a seed CSV. What must you do so that the warehouse table includes it?",null,
  ["`dbt seed --full-refresh` (drops and recreates the table)","Nothing – a normal `dbt seed` truncates and reloads with the new column automatically","Delete the table by hand and run `dbt run`","Add it to a snapshot"],
  "A normal `dbt seed` truncates and reloads the existing table structure; schema changes need a full refresh.");
 Q('sd',2,"Can you add descriptions and tests to seeds?",null,
@@ -128,7 +128,7 @@ Q('sn',3,"A row is hard-deleted in the source. How can the snapshot reflect that
 Q('sr',1,"What is a dbt source?",null,
  ["A declaration (in YAML) of a raw table loaded into the warehouse by another tool, referenced with `source()`","A model that has no SELECT","An S3 bucket path","A Git repository"],
  "Example: `{{ source('stripe', 'payments') }}`.");
-Q('sr',2,"Which are benefits of declaring sources instead of hard-coding table names?",null,
+Q('sr',2,"What are the benefits of declaring sources instead of hard-coding table names?",null,
  ["Lineage in the DAG/docs, freshness checks, tests on raw data and a single place to rename the table","Faster queries","Free storage","Automatic ingestion of the data"],
  "Sources document and monitor the boundary between your EL tool and dbt.");
 Q('sr',2,"How do you check whether raw data is arriving on time?",null,
@@ -140,7 +140,7 @@ Q('sr',2,"When do you use `ref()` versus `source()`?",null,
 Q('sr',2,"What is the typical role of a staging model?",null,
  ["A light one-to-one cleanup of a source table (rename, cast, basic normalisation) that other models build on","A final report table for dashboards","A place for heavy aggregations","A replacement for tests"],
  "Keep joins and business logic for intermediate and mart layers.");
-Q('sr',3,"The actual warehouse table is named `RAW_PAYMENTS_V2` but you want to call it `payments` in dbt. How?",null,
+Q('sr',3,"The actual warehouse table is named `RAW_PAYMENTS_V2` but you want to call it `payments` in dbt. How do you do this?",null,
  ["Set `name: payments` with `identifier: RAW_PAYMENTS_V2` in the source definition","Rename the table in the warehouse only","Use a macro in every model","Use `ref('payments')`"],
  "The `identifier` property maps the dbt-facing name to the real object name.");
 
@@ -148,7 +148,7 @@ Q('sr',3,"The actual warehouse table is named `RAW_PAYMENTS_V2` but you want to 
 Q('ts',1,"Which tests are built into dbt as generic data tests?",null,
  ["`unique`, `not_null`, `accepted_values`, `relationships`","`positive`, `negative`, `zero`, `null`","`primary_key`, `foreign_key`","`select`, `join`, `merge`"],
  "Declare them in YAML under `data_tests:` (named `tests:` before dbt 1.8, still accepted) on a model or column.");
-Q('ts',2,"What defines a singular test, and when does it pass?",null,
+Q('ts',2,"What is a singular test, and when does it pass?",null,
  ["A SQL file in `tests/` containing a query that returns the failing rows – it passes when the query returns zero rows","A Python function that returns True","A YAML key that returns a count","A macro that returns an integer"],
  "Singular tests are one-off business rules, for example `select * from orders where total < 0`.");
 Q('ts',2,"How do you make a failing test produce a warning instead of failing the run?",null,
@@ -188,7 +188,7 @@ Q('mc',2,"What does `{{ dbt_utils.generate_surrogate_key(['order_id', 'line_id']
 Q('im',1,"How does an incremental model behave across runs?",null,
  ["The first run builds the full table; later runs process only new/changed rows and add them to the existing table","It rebuilds everything on every run","It never builds anything","It only works with seeds"],
  "This saves time and cost on large, append-heavy tables.");
-Q('im',2,"What does this do, and what is `{{ this }}`?",
+Q('im',2,"What does this code do, and what does `{{ this }}` refer to?",
 `select * from {{ ref('stg_events') }}
 {% if is_incremental() %}
 where event_ts > (select max(event_ts) from {{ this }})
@@ -244,12 +244,12 @@ Q('ci',2,"How should credentials be handled in CI/CD?",null,
 Q('ci',2,"Why give each pull request its own schema (for example `dbt_ci_pr_123`)?",null,
  ["To isolate concurrent CI builds from each other and from production, and drop the schema afterwards","To speed up queries","To save licence costs","To enable snapshots"],
  "dbt Cloud does this automatically for CI jobs; with dbt Core you set the schema from the PR number.");
-Q('ci',2,"Which are common CI checks apart from `dbt build`?",null,
+Q('ci',2,"What are common CI checks besides `dbt build`?",null,
  ["SQL linting (for example SQLFluff), `dbt parse`/`dbt compile` to catch Jinja or reference errors, and docs/test coverage checks","Only manual review","Rebooting the warehouse","Dropping all tables"],
  "`dbt parse` is a fast check that the project is valid without hitting the warehouse for model data.");
 
 /* ---------- MORE QUESTIONS ---------- */
-Q('md',1,"What language is a standard dbt model written in?",null,
+Q('md',1,"What is a standard dbt model written as?",null,
  ["A SQL SELECT statement with optional Jinja","A CREATE TABLE script written by hand","A Java class","A CSV file"],
  "dbt wraps the SELECT in the DDL needed by the materialization. Python models also exist on some adapters.");
 Q('md',2,"What is an `ephemeral` model?",null,
@@ -346,12 +346,12 @@ const CFG={
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- BLANK('im',2,"Complete the incremental filter.",
+ BLANK('im',2,"Complete the code for this incremental filter.",
 `{% if ___() %}
   where updated_at > (select max(updated_at) from {{ ___ }})
 {% endif %}`,
  [['is_incremental'],['this']],"`{{ this }}` is the existing target table."),
- BLANK('md',1,"Reference a model and then a declared source.",
+ BLANK('md',1,"Complete the query so that it references a model and then a declared source.",
 `select *
 from {{ ___('stg_orders') }}
 join {{ ___('shop', 'customers') }} using (customer_id)`,
@@ -359,16 +359,16 @@ join {{ ___('shop', 'customers') }} using (customer_id)`,
  BUG('md',1,"Click the line that breaks lineage and environment switching.",
  ["{{ config(materialized='table') }}","select customer_id, sum(amount) as revenue","from analytics.prod.stg_orders","group by customer_id"],2,"from {{ ref('stg_orders') }}",
  "A hard-coded name points at production even when you run in development."),
- SQLQ('md',1,"Write the SELECT body of a model: `customer_id` and `revenue` from paid `orders`.",
+ SQLQ('md',1,"Write the SELECT query for a model that returns `customer_id` and `revenue` from paid `orders`.",
  `SELECT customer_id, SUM(amount) AS revenue
 FROM orders
 WHERE status = 'paid'
 GROUP BY customer_id`,
  "A dbt model is just a SELECT; dbt adds the CREATE statement.","Filter, then group."),
- ORDER('im',2,"Assemble an incremental model.",
+ ORDER('im',2,"Arrange the lines to build an incremental model.",
  ["{{ config(materialized='incremental', unique_key='order_id') }}","select order_id, status, updated_at","from {{ ref('stg_orders') }}","{% if is_incremental() %}","where updated_at > (select max(updated_at) from {{ this }})","{% endif %}"],
  "Config first, then the query, with the filter applied only on incremental runs."),
- BLANK('ts',1,"Require `order_id` to be unique and never null (in that order).",
+ BLANK('ts',1,"Add tests so that `order_id` must be unique and never null. Enter the tests in that order.",
 `columns:
   - name: order_id
     data_tests:

@@ -169,19 +169,19 @@ Q('rd',2,"When might you still choose RDDs?",null,
 Q('df',1,"What happens if you call `df.withColumn('x', F.col('a') * 2)` and `x` already exists?",null,
  ["The existing column `x` is replaced in the returned DataFrame","An error is raised","A second column named x is added","The original DataFrame is changed in place"],
  "`withColumn` adds a new column or replaces one with the same name, and returns a new DataFrame.");
-Q('df',2,"Which filter is correct for a=1 AND b=2?",null,
+Q('df',2,"Which filter correctly keeps the rows where a=1 AND b=2?",null,
  ["`df.filter((F.col('a') == 1) & (F.col('b') == 2))`","`df.filter(F.col('a') == 1 and F.col('b') == 2)`","`df.filter(F.col('a') == 1 & F.col('b') == 2)`","`df.filter(F.col('a') == 1, or, F.col('b') == 2)`"],
  "Use `&`, `|`, `~` on Columns, and wrap each comparison in parentheses (operator precedence). Python's `and` cannot combine Columns.");
-Q('df',2,"`df.dropDuplicates(['id'])` – which row is kept for each id?",null,
+Q('df',2,"When you call `df.dropDuplicates(['id'])`, which row is kept for each id?",null,
  ["An arbitrary one – it is not guaranteed which","The first by insertion order","The one with the largest value","The last one"],
  "To keep a specific row (e.g. the latest), use a window with `row_number()` ordered by timestamp and filter to 1.");
-Q('df',2,"`df.filter(F.col('status') != 'X')` – what happens to rows where status is NULL?",null,
+Q('df',2,"What happens to rows where status is NULL when you run `df.filter(F.col('status') != 'X')`?",null,
  ["They are excluded, because `NULL != 'X'` is NULL (not true)","They are included","An error is raised","They become 'X'"],
  "Spark follows SQL three-valued logic. Use `F.col('status').isNull() | (F.col('status') != 'X')`, or `eqNullSafe`.");
-Q('df',3,"Adding hundreds of columns with `withColumn` in a Python loop is slow. Why, and what is better?",null,
+Q('df',3,"Adding hundreds of columns with `withColumn` in a Python loop is slow. Why is this, and what is a better approach?",null,
  ["Each call adds a projection and the plan analysis grows quickly; use a single `select`/`withColumns` (3.3+)","withColumn is deprecated","Python loops cannot run on Spark","Columns must be added in the executor"],
  "Build a list of expressions and apply them in one `select(*cols)`.");
-Q('df',1,"`df.where(...)` and `df.filter(...)` are:",null,
+Q('df',1,"How are `df.where(...)` and `df.filter(...)` related?",null,
  ["Aliases – they do exactly the same thing","Different: where is for SQL only","Different: filter is lazy, where is an action","Both removed in Spark 3"],
  "Both accept a Column expression or a SQL string.");
 
@@ -215,7 +215,7 @@ Q('ag',2,"How do `F.count('*')` and `F.count('col')` differ?",null,
 Q('ag',2,"What is `approx_count_distinct` for?",null,
  ["A fast, memory-friendly approximate distinct count (HyperLogLog++, default ~5% error)","An exact distinct count","Counting NULLs","Counting rows per partition"],
  "`countDistinct` is exact but needs more memory and a bigger shuffle.");
-Q('ag',2,"`collect_list` vs `collect_set`?",null,
+Q('ag',2,"What is the difference between `collect_list` and `collect_set`?",null,
  ["`collect_list` keeps duplicates; `collect_set` removes them (neither guarantees ordering)","`collect_set` keeps duplicates","`collect_list` sorts the output","Both return one scalar"],
  "Sort the array with `array_sort` or order within a window if order matters.");
 Q('ag',2,"Why is `reduceByKey` generally better than `groupByKey` on RDDs?",null,
@@ -226,7 +226,7 @@ Q('ag',3,"How many grouping sets does `cube('a', 'b', 'c')` produce?",null,
  "`rollup(a,b,c)` gives n+1 = 4 hierarchical sets. `cube` gives 2ⁿ = 8.");
 
 /* ---------- WINDOW FUNCTIONS ---------- */
-Q('wf',1,"Which defines a window of rows per department ordered by salary?",null,
+Q('wf',1,"Which expression defines a window of rows for each department, ordered by salary?",null,
  ["`Window.partitionBy('dept').orderBy('salary')`","`Window.groupBy('dept').sort('salary')`","`df.window('dept')`","`F.window('dept', 'salary')`"],
  "Use it with `.over(w)`, for example `F.row_number().over(w)`.");
 Q('wf',2,"What is the standard way to get the top 3 earners per department?",null,
@@ -281,7 +281,7 @@ Q('as',2,"How do you read the `city` field of a struct column `address`?",null,
 Q('as',1,"Which expression tests whether an array column `tags` contains 'spark'?",null,
  ["`F.array_contains('tags', 'spark')`","`F.col('tags').has('spark')`","`F.col('tags') == 'spark'`","`F.in_array('tags', 'spark')`"],
  "Returns a boolean column; NULL if the array is NULL.");
-Q('as',3,"You want only positive numbers inside an array column without exploding it. What do you use?",null,
+Q('as',3,"You want to keep only the positive numbers in an array column without exploding it. What should you use?",null,
  ["The higher-order function `F.filter('nums', lambda x: x > 0)` (Spark 3.1+)","`explode` then `groupBy`, as there is no alternative","`F.array_remove` with a lambda","`df.filter` on the array column"],
  "Higher-order functions (`transform`, `filter`, `exists`, `aggregate`) work on arrays in place and avoid a shuffle.");
 
@@ -292,10 +292,10 @@ Q('ct',1,"What does the Catalyst optimizer do?",null,
 Q('ct',2,"What are predicate pushdown and column pruning?",null,
  ["Filters and column selections are pushed down to the data source so less data is read","Filters are moved to the driver","Columns are deleted after the shuffle","Predicates are cached"],
  "With Parquet, only the needed columns and row groups matching the filter are read.");
-Q('ct',2,"Tungsten is best described as:",null,
+Q('ct',2,"Which of these best describes Tungsten?",null,
  ["An execution engine using compact binary memory management and whole-stage code generation","A SQL parser","A cluster manager","A streaming connector"],
  "It cuts JVM object overhead and garbage collection, and fuses operators into tight generated code.");
-Q('ct',2,"Which is an Adaptive Query Execution (AQE) feature?",null,
+Q('ct',2,"Which of these is an Adaptive Query Execution (AQE) feature?",null,
  ["Coalescing small shuffle partitions, switching join strategy and splitting skewed partitions at runtime","Automatically adding indexes","Rewriting the user's Python code","Choosing the cluster size"],
  "AQE uses runtime shuffle statistics. It is on by default since Spark 3.2 (`spark.sql.adaptive.enabled`).");
 Q('ct',3,"In `explain()` output you see `AdaptiveSparkPlan isFinalPlan=false`. What does it mean?",null,
@@ -387,7 +387,7 @@ Q('sh',2,"Which AQE setting splits oversized partitions in sort-merge joins?",nu
 
 /* ---------- STRUCTURED STREAMING / KAFKA ---------- */
 Q('ss',1,"What is the Structured Streaming programming model?",null,
- ["A stream is treated as an unbounded table, and your query is incrementally applied as new rows arrive","Spark reprocesses all history every second","A separate API unrelated to DataFrames","A RDD-only API"],
+ ["A stream is treated as an unbounded table, and your query is incrementally applied as new rows arrive","Spark reprocesses all history every second","A separate API unrelated to DataFrames","An RDD-only API"],
  "You write batch-like DataFrame code; the engine runs it incrementally.");
 Q('ss',2,"Which output mode writes the ENTIRE result table on every trigger?",null,
  ["complete","append","update","overwrite"],
@@ -418,7 +418,7 @@ Q('wm',2,"The max event time seen is 12:30 and the delay threshold is 10 minutes
 Q('wm',3,"With a watermark of 12:20, an event with event time 12:15 arrives for a windowed aggregation. What can happen?",null,
  ["It is considered too late and may be dropped – results for windows older than the watermark are not guaranteed to include it","It is always included","The query fails","It is moved to 12:20 automatically"],
  "Watermarks guarantee that data within the threshold is processed; later data may or may not be.");
-Q('wm',2,"What happens to state of a streaming aggregation WITHOUT a watermark (on event time)?",null,
+Q('wm',2,"What happens to the state of a streaming aggregation on event time when there is NO watermark?",null,
  ["It grows without bound, because Spark never knows when a window is finished","It is dropped every minute","It is stored only on the driver","Nothing; there is no state"],
  "Unbounded state eventually exhausts memory or the state store. Watermarks fix that.");
 Q('wm',3,"Why is a watermark also needed for stream-stream joins and streaming deduplication on event time?",null,
@@ -457,7 +457,7 @@ WHEN NOT MATCHED THEN INSERT *`,
 Q('dm',3,"A MERGE fails because multiple source rows match the same target row. What is the usual fix?",null,
  ["Deduplicate the source on the merge key (for example with row_number) before merging","Increase executor memory","Run VACUUM first","Disable ACID"],
  "The result would be ambiguous, so Delta refuses to guess.");
-Q('dm',2,"What does `VACUUM` do and what is its default retention?",null,
+Q('dm',2,"What does `VACUUM` do, and what is its default retention period?",null,
  ["Deletes data files no longer referenced by the table and older than the retention period – 7 days by default","Compacts small files, 1 GB target","Deletes old Delta log JSON files only","Reclaims driver memory"],
  "Shorter retention than the default is blocked unless you disable the safety check, because it can break concurrent readers and time travel.");
 Q('dm',2,"After running `VACUUM` with the default retention, what is the effect on time travel?",null,
@@ -500,7 +500,7 @@ Q('sa',2,"How many tasks can an executor with 4 cores run at once (with `spark.t
 Q('dl',1,"Is `filter` a transformation or an action?",null,
  ["A transformation","An action","Both","Neither"],
  "It is lazy and only builds the plan.");
-Q('dl',2,"Which is a narrow transformation?",null,
+Q('dl',2,"Which of these is a narrow transformation?",null,
  ["`select`","`groupBy` aggregation","`distinct`","`orderBy`"],
  "Narrow transformations need no shuffle.");
 Q('rd',1,"Which API is generally recommended for structured data?",null,
@@ -533,7 +533,7 @@ Q('wf',1,"Which import is used to build window specifications?",null,
 Q('wf',2,"Which ranking function leaves no gaps after ties?",null,
  ["`dense_rank`","`rank`","`row_number`","`percent_rank`"],
  "`rank` skips numbers after ties; `row_number` never ties.");
-Q('ud',1,"What is a downside of a plain Python UDF to the optimiser?",null,
+Q('ud',1,"From the optimiser's point of view, what is the downside of a plain Python UDF?",null,
  ["It is a black box that Catalyst cannot look inside","It cannot return strings","It runs only on the driver","It needs Scala"],
  "That limits pushdown and other optimisations.");
 Q('ud',2,"Which decorator creates a pandas UDF?",null,
@@ -572,7 +572,7 @@ Q('ca',2,"What does `persist()` allow that `cache()` does not?",null,
 Q('sh',1,"Why are shuffles expensive?",null,
  ["They involve disk I/O, serialisation and network transfer","They run on one core only by design","They delete the lineage","They recompile Spark"],
  "Reducing shuffled data is a key tuning goal.");
-Q('sh',2,"Why filter and select early?",null,
+Q('sh',2,"Why should you filter rows and select columns early?",null,
  ["Less data needs to be shuffled and processed","It increases partition count","It disables AQE","It forces broadcast joins"],
  "Catalyst often pushes these down, but writing them early is good practice.");
 Q('ss',1,"Which method starts a streaming read?",null,
@@ -612,30 +612,30 @@ const CFG={
  copy:`Spark knowledge test`,
  expert:'You handle the tricky edge cases. Time to mentor others or dig into Spark internals and tuning at scale.',
  foot:`Questions are original and written around concepts covered in the free docs/tutorials linked per topic (official Apache Spark docs, the PySpark API reference, the Delta Lake docs, Spark By Examples…). Code uses PySpark; questions assume Spark 3.x and recent Delta Lake unless stated.`,
- note:`Your list had 40+ items, so related ones are grouped into ${TOPICS.length} topics (for example Driver, Executors and SparkSession sit together under Architecture; MERGE, VACUUM, OPTIMIZE and ZORDER under Delta maintenance). Tip: try the snippets in a free Colab notebook with <code>pip install pyspark delta-spark</code> to see plans in the Spark UI.`
+ note:`Related items are grouped into ${TOPICS.length} topics. For example, Driver, Executors and SparkSession sit together under Spark Fundamentals, and MERGE, VACUUM, OPTIMIZE and ZORDER sit under Delta Lake. Tip: try the snippets in a free Colab notebook with <code>pip install pyspark delta-spark</code> to see plans in the Spark UI.`
 };
 
 /* ============================================================
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- BLANK('ag',1,"Average salary per department.",
+ BLANK('ag',1,"Complete the code to calculate the average salary for each department.",
 `df.groupBy("dept").agg(F.___("salary").alias("avg_salary"))`,
  [['avg','mean']],"`avg` and `mean` are the same function."),
- BLANK('wf',2,"Keep the top 3 salaries in each department.",
+ BLANK('wf',2,"Complete the code to keep the top 3 salaries in each department.",
 `w = Window.___("dept").orderBy(F.col("salary").___())
 top3 = df.withColumn("rn", F.row_number().over(w)).filter("rn <= 3")`,
  [['partitionBy'],['desc','desc_nulls_last']],"Partition by the group, order by the value descending."),
- ORDER('ss',3,"Assemble a windowed streaming count.",
+ ORDER('ss',3,"Arrange the lines to build a streaming count over time windows.",
  ["events = spark.readStream.table('clicks')","counts = (events","    .withWatermark('ts', '10 minutes')","    .groupBy(F.window('ts', '5 minutes'))","    .count())","query = (counts.writeStream.outputMode('append')","    .option('checkpointLocation', '/chk/clicks')","    .toTable('click_counts'))"],
  "The watermark comes before the aggregation that depends on it."),
- BUG('df',2,"This line raises an error. Click it.",
+ BUG('df',2,"One line in this code raises an error. Click that line.",
  ["from pyspark.sql import functions as F","df = spark.table('users')","adults = df.filter(F.col('age') >= 18 and F.col('country') == 'CA')","adults.show()"],2,"adults = df.filter((F.col('age') >= 18) & (F.col('country') == 'CA'))",
  "Column conditions use `&` and `|`, each side in parentheses."),
- BLANK('bj',2,"Avoid shuffling the big table.",
+ BLANK('bj',2,"Complete the join so that the big table is not shuffled.",
 `joined = orders.join(F.___(countries), "country_code")`,
  [['broadcast']],"The small table is copied to every executor."),
- BUG('sa',2,"This job runs the driver out of memory. Click the cause.",
+ BUG('sa',2,"This job makes the driver run out of memory. Click the line that causes it.",
  ["df = spark.table('events')   # 2 billion rows","rows = df.collect()","total = sum(r['bytes'] for r in rows)","print(total)"],1,"total = df.agg(F.sum('bytes')).first()[0]   # aggregate on the executors",
  "`collect` pulls every row to the driver.")
 ];

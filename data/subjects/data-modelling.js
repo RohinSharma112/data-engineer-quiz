@@ -110,7 +110,7 @@ Q('ft',1,"What does a fact table store?",null,
 Q('ft',2,"What is the grain of a fact table?",null,
  ["The level of detail represented by one row (for example one order line), declared before choosing dimensions and facts","The number of columns","The total size on disk","The partitioning scheme"],
  "Every measure and dimension in the table must be true to the declared grain. Mixing grains causes wrong totals.");
-Q('ft',2,"Account balances are which kind of measure?",null,
+Q('ft',2,"What kind of measure is an account balance?",null,
  ["Semi-additive – they can be summed across accounts but not across time","Fully additive","Non-additive","Factless"],
  "Across time use the last value, average or similar. Ratios such as margin % are non-additive: store the numerator and denominator and compute the ratio after summing.");
 Q('ft',3,"Which fact table type records the progress of a process with several milestone dates (ordered, shipped, delivered) and updates the same row as it advances?",null,
@@ -176,7 +176,7 @@ Q('scd2',2,"Why do old fact rows keep describing the customer as they were at th
 Q('scd2',2,"Which predicate returns the version of a dimension row that was valid on date `D`?",null,
  ["`D >= valid_from AND D < valid_to`","`valid_from = D`","`is_current = 1`","`valid_to < D`"],
  "The current row typically has an open-ended `valid_to` (NULL or 9999-12-31). Use a half-open interval so exactly one version matches.");
-Q('scd2',3,"A change is detected for an existing customer in a Type 2 load. What is the correct sequence?",null,
+Q('scd2',3,"A Type 2 load detects a change for an existing customer. What is the correct sequence of steps?",null,
  ["Expire the current row (set `valid_to`, `is_current = false`) and insert a new row with a new surrogate key and `valid_from` = change date","Update the existing row in place","Insert the new row first and never touch the old one","Delete both rows and reload"],
  "A single MERGE statement, or two steps within one transaction, keeps the dimension consistent.");
 Q('scd2',3,"A change arrives late with an effective date in the past (a back-dated change). What does a Type 2 load have to do?",null,
@@ -262,7 +262,7 @@ Q('sf',2,"Which query cost does snowflaking tend to add?",null,
 Q('sf',3,"When can a snowflaked structure be a reasonable choice?",null,
  ["When a large sub-entity is maintained separately or shared, and views hide the extra joins","Whenever a column is a string","When there are no hierarchies","Only when the database lacks SQL"],
  "It remains an exception rather than the default in dimensional modelling.");
-Q('ft',1,"Which is a typical fact table column?",null,
+Q('ft',1,"Which of these is a typical fact table column?",null,
  ["`sales_amount`","`customer_name`","`product_colour`","`store_manager`"],
  "Facts are usually numeric measures plus foreign keys to dimensions.");
 Q('ft',2,"Which measure is fully additive?",null,
@@ -271,7 +271,7 @@ Q('ft',2,"Which measure is fully additive?",null,
 Q('ft',3,"How should a ratio such as margin percent be handled?",null,
  ["Store the numerator and denominator and compute the ratio after aggregating","Store the percentage and sum it","Store the percentage and always take MAX","Keep it in a dimension"],
  "Averaging pre-computed ratios gives wrong results when row weights differ.");
-Q('dt',1,"Which is a typical dimension attribute?",null,
+Q('dt',1,"Which of these is a typical dimension attribute?",null,
  ["Product category","Order total","Units shipped","Discount amount"],
  "Dimensions describe the who, what, where and when used for filtering and grouping.");
 Q('dt',2,"What is a role-playing dimension?",null,
@@ -283,7 +283,7 @@ Q('dt',3,"What is a mini-dimension used for?",null,
 Q('scd1',1,"How does the dimension row count change when a Type 1 update is applied to an existing member?",null,
  ["It stays the same","It grows by one","It doubles","It shrinks by one"],
  "The row is updated in place, so history is not kept.");
-Q('scd1',2,"Which is a good use of Type 1?",null,
+Q('scd1',2,"Which of these is a good use of SCD Type 1?",null,
  ["Correcting a misspelled name","Tracking a customer's past addresses for historical sales","Auditing price changes","Reporting last year's org chart"],
  "Corrections of errors usually do not need history.");
 Q('scd1',3,"What does SCD Type 3 do, in contrast to Types 1 and 2?",null,
@@ -292,7 +292,7 @@ Q('scd1',3,"What does SCD Type 3 do, in contrast to Types 1 and 2?",null,
 Q('scd2',1,"How many rows can one customer have in a Type 2 dimension?",null,
  ["Several, one per tracked version","Exactly one","Exactly two","None"],
  "Each version gets its own surrogate key.");
-Q('scd2',2,"What is the common use of an `is_current` flag?",null,
+Q('scd2',2,"What is an `is_current` flag commonly used for?",null,
  ["Quickly selecting the latest version of each member","Marking deleted tables","Indicating encryption","Choosing the partition"],
  "It complements the effective and expiry dates.");
 Q('scd2',3,"When loading facts, which dimension key should a row dated last March receive?",null,
@@ -300,7 +300,7 @@ Q('scd2',3,"When loading facts, which dimension key should a row dated last Marc
  "This as-was lookup preserves historical accuracy, especially for late-arriving facts.");
 Q('dv',1,"Which Data Vault table holds descriptive attributes and their history?",null,
  ["Satellite","Hub","Link","Bridge"],
- "Hubs hold business keys, links relationships, satellites context over time.");
+ "Hubs hold business keys, links hold relationships, and satellites hold context over time.");
 Q('dv',2,"Which metadata columns are standard on Data Vault rows?",null,
  ["Load date timestamp and record source","Page number and font","Profit and loss","User password and salt"],
  "They give auditability and lineage.");
@@ -310,7 +310,7 @@ Q('dv',3,"Why are hash keys often used in Data Vault 2.0?",null,
 Q('km',1,"Who is the dimensional modelling approach named after?",null,
  ["Ralph Kimball","Edgar Codd","Bill Inmon","Dan Linstedt"],
  "Inmon advocates an enterprise 3NF warehouse; Linstedt created Data Vault.");
-Q('km',2,"What makes dimensions conformed across business processes so valuable?",null,
+Q('km',2,"Why is it valuable for dimensions to be conformed across business processes?",null,
  ["They let measures from different fact tables be compared consistently","They make tables smaller","They remove the need for ETL","They forbid history"],
  "This is what enables drill-across.");
 Q('km',3,"What is a bridge table used for?",null,
@@ -348,19 +348,19 @@ JOIN dim_customer d
  AND s.sale_date <  d.valid_to
 GROUP BY d.city`,
  "A Type 2 as-was join uses a half-open date range, so no sale matches two versions.","Join on the customer and on the sale date falling inside the validity range."),
- SQLQ('scd1',2,"Now return `city` and `revenue` using each customer's **current** city (valid_to = '9999-12-31').",
+ SQLQ('scd1',2,"Return `city` and `revenue`, attributing every sale to the customer's **current** city (the row where valid_to = '9999-12-31').",
  `SELECT d.city, SUM(s.amount) AS revenue
 FROM sales s
 JOIN dim_customer d ON d.customer_id = s.customer_id AND d.valid_to = '9999-12-31'
 GROUP BY d.city`,
  "This is how a Type 1 view of the world reports: history moves with the customer.","Filter the dimension to the current row."),
- ORDER('km',1,"Put Kimball's four design steps in order.",
+ ORDER('km',1,"Arrange Kimball's four design steps in the correct order.",
  ["Select the business process","Declare the grain","Identify the dimensions","Identify the facts"],
  "Grain comes before dimensions and facts because it defines what they must match."),
  BUG('ss',1,"Which column does not belong in this star-schema fact table?",
  ["CREATE TABLE fact_sales (","  date_key       INT,","  product_key    INT,","  customer_key   INT,","  customer_name  VARCHAR(100),","  quantity       INT,","  amount         DECIMAL(10,2)",");"],4,"-- remove it; customer_name lives in dim_customer",
  "Descriptive attributes belong in dimensions; facts hold keys and measures."),
- BLANK('scd2',2,"Close the current row of a Type 2 dimension before inserting the new version.",
+ BLANK('scd2',2,"Complete the statement to close the current row of a Type 2 dimension before inserting the new version.",
 `UPDATE dim_customer
 SET valid_to = :change_date, is_current = ___
 WHERE customer_id = :id AND is_current = ___;`,

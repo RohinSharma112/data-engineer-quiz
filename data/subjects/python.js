@@ -186,7 +186,7 @@ Q('di',2,"What is the iteration order of a dict in Python 3.7+?",null,
 Q('di',2,"What does `d.setdefault('k', []).append(1)` do?",null,
  ["Inserts 'k' with an empty list if it is missing, then appends 1 to that list","Replaces any existing value of 'k' with [1]","Raises KeyError if 'k' is missing","Returns None and appends nothing"],
  "`setdefault` returns the existing value or inserts and returns the default. `collections.defaultdict(list)` is the cleaner idiom for grouping.");
-Q('di',2,"Python 3.9+: what is `{'a': 1, 'b': 2} | {'b': 3}`?",null,
+Q('di',2,"In Python 3.9+, what is the result of `{'a': 1, 'b': 2} | {'b': 3}`?",null,
  ["{'a': 1, 'b': 3}","{'a': 1, 'b': 2}","{'a': 1, 'b': 5}","TypeError"],
  "The dict union operator merges, and keys from the RIGHT operand win on conflicts. (`{**d1, **d2}` behaves the same.)");
 Q('di',3,"What happens when this runs?",
@@ -310,13 +310,13 @@ Q('it',2,"What happens with `next([1, 2, 3])`?",null,
  "A list is iterable but not an iterator. You need `next(iter(lst))`.");
 
 /* ---------- DECORATORS ---------- */
-Q('de',1,"`@dec` placed above `def f(): ...` is equivalent to:",null,
+Q('de',1,"What is placing `@dec` above `def f(): ...` equivalent to?",null,
  ["`f = dec(f)` right after the function definition","`dec = f(dec)`","`f = dec`","`dec(f())`"],
  "A decorator is just a callable that takes the function and returns a replacement.");
 Q('de',2,"Why use `functools.wraps(func)` inside a decorator?",null,
  ["It copies `__name__`, `__doc__`, etc. from the wrapped function onto the wrapper","It makes the wrapper run faster","It makes the decorator thread-safe","It lets the decorator take arguments"],
  "Without it, every decorated function reports itself as `wrapper`, which hurts debugging, docs and introspection.");
-Q('de',2,"`@retry(3)` – a decorator factory that takes an argument – is equivalent to:",null,
+Q('de',2,"`@retry(3)` uses a decorator factory that takes an argument. What is it equivalent to?",null,
  ["`f = retry(3)(f)`","`f = retry(f, 3)`","`f = retry(3, f())`","`retry(3); f = f`"],
  "`retry(3)` is evaluated first and returns the real decorator, which is then applied to `f`. That is why argument-taking decorators need three nested levels.");
 Q('de',3,"What does this print?",
@@ -343,7 +343,7 @@ Q('de',3,"Which call fails for a function decorated with `@functools.lru_cache`?
  "The cache stores arguments in a dict, so all arguments must be hashable. Lists are not.");
 
 /* ---------- CONTEXT MANAGERS ---------- */
-Q('cm',1,"Main advantage of `with open(path) as f:` over a manual `f = open(path)`?",null,
+Q('cm',1,"What is the main advantage of `with open(path) as f:` over calling `f = open(path)` yourself?",null,
  ["The file is closed automatically, even if an exception occurs","The file opens faster","The file is read into memory at once","It enables multithreaded reads"],
  "`with` guarantees `__exit__` runs, which closes the file.");
 Q('cm',2,"Which two methods make an object a context manager?",null,
@@ -355,14 +355,14 @@ Q('cm',2,"How does `@contextlib.contextmanager` work?",null,
 Q('cm',3,"What does it mean when `__exit__` returns a truthy value?",null,
  ["The exception raised in the block is suppressed","The exception is re-raised twice","The block is executed again","The program exits"],
  "Return True/False deliberately; returning None (the default) lets exceptions propagate.");
-Q('cm',2,"What does this do if `d` has no key 'x'?",
+Q('cm',2,"What happens when this code runs and `d` has no key 'x'?",
 `from contextlib import suppress
 with suppress(KeyError):
     d['x']
 print('after')`,
  ["Prints 'after' – the KeyError is silently ignored","Raises KeyError","Prints nothing","Prints 'after' and then raises KeyError"],
  "`suppress` swallows the listed exception types; execution resumes after the with block.");
-Q('cm',3,"With `with A() as a, B() as b:`, in what order are `__exit__` methods called?",null,
+Q('cm',3,"In the statement `with A() as a, B() as b:`, in what order are the `__exit__` methods called?",null,
  ["B first, then A (reverse order of entering)","A first, then B","Both at the same time","Undefined order"],
  "Context managers unwind like a stack (it is equivalent to nested with-statements).");
 
@@ -376,7 +376,7 @@ Q('mt',2,"For which workload do threads help the most in CPython?",null,
 Q('mt',2,"Why can `counter += 1` run by many threads give a wrong total?",null,
  ["It is read-modify-write across several bytecodes, so threads can interleave and lose updates; protect it with a Lock","Integers are immutable so they cannot change","The GIL makes it fail with an exception","`+=` is not allowed on globals"],
  "The GIL does not make compound operations atomic. Use `threading.Lock` (or a thread-safe queue/atomic design).");
-Q('mt',2,"What order do results come back from `ThreadPoolExecutor.map(fn, items)`?",null,
+Q('mt',2,"In what order does `ThreadPoolExecutor.map(fn, items)` return the results?",null,
  ["The same order as `items` (use `as_completed` for completion order)","Completion order","Random order","Reverse order"],
  "`map` yields results in input order, blocking on each as needed. `as_completed(futures)` yields as they finish.");
 Q('mt',2,"Which standard-library structure is designed for safe producer/consumer hand-off between threads?",null,
@@ -419,7 +419,7 @@ Q('lo',2,"Why is `logger.info('User %s', user)` preferred over `logger.info(f'Us
 Q('lo',2,"What does `logger.exception('Failed')` do?",null,
  ["Logs at ERROR level and appends the current traceback – call it from an except block","Raises an exception","Logs at CRITICAL and exits","Logs without a traceback"],
  "It is shorthand for `logger.error('Failed', exc_info=True)`.");
-Q('lo',3,"Every message prints twice. A common cause?",null,
+Q('lo',3,"Every log message is printed twice. What is a common cause?",null,
  ["A handler was added to both a child logger and the root logger, and the record propagates upward","The level is set to DEBUG","The file is rotated","basicConfig was called once"],
  "Records propagate to ancestors' handlers. Attach handlers at one level only, or set `logger.propagate = False`.");
 Q('lo',2,"Which handler starts a new log file when the current file reaches a maximum size?",null,
@@ -469,10 +469,10 @@ Q('ex',3,"What does `f()` return?",
 Q('pm',1,"What is the default join type of `pd.merge(a, b, on='id')`?",null,
  ["inner","left","outer","right"],
  "Default is `how='inner'`: only keys present in both frames.");
-Q('pm',2,"By default, `DataFrame.join(other)` combines the frames on:",null,
+Q('pm',2,"By default, what does `DataFrame.join(other)` use to combine the two DataFrames?",null,
  ["Their indexes","A column named 'id'","The first column of each","Row position only, with no alignment"],
  "`join` is index-based (use `on=` for a column of the caller). `merge` is column-based by default.");
-Q('pm',2,"Left `id` values: [1, 1, 2]. Right `id` values: [1, 1, 3]. How many rows does an inner merge on `id` return?",null,
+Q('pm',2,"The left table has `id` values [1, 1, 2] and the right table has [1, 1, 3]. How many rows does an inner merge on `id` return?",null,
  ["4","2","3","5"],
  "Key 1 appears twice on each side, giving 2 × 2 = 4 rows (a many-to-many merge). Keys 2 and 3 have no partner.");
 Q('pm',2,"What does `indicator=True` add to the merge result?",null,
@@ -529,7 +529,7 @@ Q('pw',3,"`df.groupby('g')['x'].rolling(3).mean()` returns a result with an extr
  "The group key becomes the outer index level of the result, so drop it before assigning to a column.");
 
 /* ---------- PANDAS PIVOT ---------- */
-Q('pp',2,"`df.pivot(index='a', columns='b', values='v')` raises 'Index contains duplicate entries, cannot reshape'. Fix?",null,
+Q('pp',2,"`df.pivot(index='a', columns='b', values='v')` raises 'Index contains duplicate entries, cannot reshape'. How do you fix it?",null,
  ["Use `pivot_table` with an aggfunc, or de-duplicate first","Add `inplace=True`","Convert to float","Use `sort_index()`"],
  "`pivot` only reshapes and needs unique (index, columns) pairs. `pivot_table` aggregates duplicates.");
 Q('pp',2,"What is the default `aggfunc` of `pivot_table`?",null,
@@ -538,7 +538,7 @@ Q('pp',2,"What is the default `aggfunc` of `pivot_table`?",null,
 Q('pp',2,"What does `margins=True` add to a pivot table?",null,
  ["A row and column of totals labelled 'All'","A border around the table","A column for NaN counts","A footnote string"],
  "Change the label with `margins_name='Total'`.");
-Q('pp',2,"`pd.crosstab(df.a, df.b)` is mainly used to:",null,
+Q('pp',2,"What is the main purpose of `pd.crosstab(df.a, df.b)`?",null,
  ["Count how often each combination of two categorical columns occurs","Join two DataFrames","Melt a table","Cross-validate a model"],
  "It is a frequency table; add `normalize=True` for proportions or `values=`/`aggfunc=` for other aggregations.");
 Q('pp',3,"What does `df.groupby(['a', 'b'])['v'].sum().unstack()` do?",null,
@@ -572,7 +572,7 @@ Q('pme',2,"Does `melt` drop rows whose value is NaN?",null,
 Q('pa',1,"What does `df.apply(f, axis=1)` do?",null,
  ["Calls `f` once per ROW (each passed as a Series)","Calls `f` once per column","Calls `f` on every cell","Calls `f` once on the whole frame"],
  "Default `axis=0` passes each COLUMN to the function.");
-Q('pa',2,"`s.map({'a': 1, 'b': 2})` is applied to a Series containing 'a', 'c'. Result?",null,
+Q('pa',2,"`s.map({'a': 1, 'b': 2})` is applied to a Series containing 'a' and 'c'. What is the result?",null,
  ["[1, NaN]","[1, 'c']","KeyError","[1, 0]"],
  "Values missing from the mapping dict become NaN. (Use `s.replace(dict)` to keep unmatched values.)");
 Q('pa',2,"In pandas 2.1+, which method applies a function to every element of a whole DataFrame?",null,
@@ -592,13 +592,13 @@ Q('pa',3,"What does `raw=True` do in `df.apply(f, raw=True)`?",null,
 Q('pv',1,"What does \"vectorised\" mean in pandas/NumPy?",null,
  ["An operation applied to a whole array at once in compiled code instead of an explicit Python loop","A function written with lambda","Using multiple threads automatically","Storing data in vectors on disk"],
  "e.g. `df['c'] = df['a'] + df['b']`.");
-Q('pv',2,"Fastest way to create column c as the sum of columns a and b?",null,
+Q('pv',2,"What is the fastest way to create column c as the sum of columns a and b?",null,
  ["`df['c'] = df['a'] + df['b']`","`df['c'] = df.apply(lambda r: r['a'] + r['b'], axis=1)`","A `for` loop with `iterrows()`","A loop with `df.at[i, 'c'] = ...`"],
  "Column arithmetic runs in C over contiguous memory. The row-wise options are often 100× slower or worse.");
-Q('pv',2,"Which is the vectorised replacement for `apply(lambda x: 'pos' if x > 0 else 'neg')` on a column?",null,
+Q('pv',2,"Which of these is the vectorised replacement for `apply(lambda x: 'pos' if x > 0 else 'neg')` on a column?",null,
  ["`np.where(df['x'] > 0, 'pos', 'neg')`","`df['x'].iterrows()`","`df['x'].apply(print)`","`str(df['x'])`"],
  "`np.where(cond, a, b)` is the vector version of if/else.");
-Q('pv',2,"When there are SEVERAL conditions, which function maps them to values with a default?",null,
+Q('pv',2,"When you have SEVERAL conditions, which function maps them to values and also supports a default?",null,
  ["`np.select(conditions, choices, default)`","`np.zip`","`np.merge`","`np.apply`"],
  "Conditions are checked in order; the first True wins.");
 Q('pv',3,"What does `df[(df.a > 1) and (df.b < 5)]` raise, and what is the fix?",null,
@@ -654,13 +654,13 @@ for k in d:
     del d[k]`,
  ["RuntimeError: dictionary changed size during iteration","The dict is emptied","Only 'a' is deleted silently","KeyError"],
  "Iterate over `list(d)` if you need to delete while looping.");
-Q('se',1,"Which creates an empty set?",null,
+Q('se',1,"Which expression creates an empty set?",null,
  ["`set()`","`{}`","`[]`","`()`"],
  "`{}` is an empty dict.");
 Q('se',2,"What is the average time complexity of `x in s` for a set?",null,
  ["O(1)","O(n)","O(log n)","O(n log n)"],
  "Sets are hash tables; lists need O(n) for membership.");
-Q('la',1,"Which is a common use of lambda?",null,
+Q('la',1,"Which of these is a common use of a lambda?",null,
  ["As a short key function, for example in `sorted`","Defining classes","Importing modules","Handling exceptions"],
  "For example `sorted(users, key=lambda u: u.age)`.");
 Q('la',2,"What does this print?",`pairs = [(1, 'b'), (2, 'a')]
@@ -701,7 +701,7 @@ Q('mt',2,"How do you protect a shared counter from race conditions?",null,
  ["Use a `threading.Lock` around the update","Call `time.sleep(0)`","Use more threads","Declare it `const`"],
  "`with lock:` acquires and releases safely.");
 Q('mp',1,"Do processes share ordinary Python variables by default?",null,
- ["No, each process has its own memory","Yes, always","Only integers","Only on Sundays"],
+ ["No, each process has its own memory","Yes, always","Only integers","Only strings"],
  "Use queues, pipes or shared memory to communicate.");
 Q('mp',2,"Which `concurrent.futures` class runs work in separate processes?",null,
  ["`ProcessPoolExecutor`","`ThreadPoolExecutor`","`AsyncExecutor`","`ForkFuture`"],
@@ -733,7 +733,7 @@ Q('pg',2,"What does this produce?",`df.groupby('dept').agg(total=('salary', 'sum
 Q('pw',1,"What does `s.shift(1)` do?",null,
  ["Moves values down one position, leaving NaN first","Adds 1 to each value","Removes the first value","Sorts the Series"],
  "Useful for comparing each row with the previous one.");
-Q('pw',2,"Which gives a running total within each group?",null,
+Q('pw',2,"Which expression gives a running total within each group?",null,
  ["`df.groupby('g')['x'].cumsum()`","`df['x'].sum()`","`df.groupby('g')['x'].sum()`","`df['x'].rolling('g')`"],
  "`cumsum` keeps one output row per input row.");
 Q('pp',1,"Which function reshapes long data into a summary table with aggregation?",null,
@@ -754,7 +754,7 @@ Q('pa',1,"What does `df['x'].apply(len)` do?",null,
 Q('pa',2,"With `df.apply(sum)` and the default axis, what is summed?",null,
  ["Each column","Each row","Every cell into one number","Only the index"],
  "`axis=0` passes each column to the function.");
-Q('pv',1,"Which is the vectorised way to double a column?",null,
+Q('pv',1,"Which of these is the vectorised way to double a column?",null,
  ["`df['x'] * 2`","`[v * 2 for v in df['x']]`","`df['x'].apply(lambda v: v * 2)`","`for i in df.index: df.x[i] *= 2`"],
  "Array operations run in compiled code.");
 Q('pv',2,"Which accessor applies vectorised string methods to a Series?",null,
@@ -780,7 +780,7 @@ const CFG={
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- BLANK('li',1,"Build the squares of the even numbers.",
+ BLANK('li',1,"Complete the list comprehension so that it returns the squares of the even numbers.",
 `nums = [1, 2, 3, 4]
 result = [___ for x in nums ___ x % 2 == 0]
 print(result)  # [4, 16]`,
@@ -788,10 +788,10 @@ print(result)  # [4, 16]`,
  BUG('li',2,"The second call should print ['b'] but prints ['a', 'b']. Click the faulty line.",
  ["def add_item(item, bag=[]):","    bag.append(item)","    return bag","","print(add_item('a'))","print(add_item('b'))"],0,"def add_item(item, bag=None):\n    bag = [] if bag is None else bag",
  "A default value is created once, when the function is defined."),
- ORDER('de',2,"Write a logging decorator.",
+ ORDER('de',2,"Arrange the lines to write a logging decorator.",
  ["import functools","def log_calls(func):","    @functools.wraps(func)","    def wrapper(*args, **kwargs):","        print('calling', func.__name__)","        return func(*args, **kwargs)","    return wrapper"],
  "The decorator returns the wrapper, and `wraps` keeps the original name."),
- BLANK('ge',1,"Make this a generator and collect its values.",
+ BLANK('ge',1,"Complete the code to make this function a generator and collect its values.",
 `def countdown(n):
     while n > 0:
         ___ n
@@ -799,19 +799,19 @@ print(result)  # [4, 16]`,
 
 print(___(countdown(3)))  # [3, 2, 1]`,
  [['yield'],['list']],"`yield` produces one value and pauses the function."),
- BLANK('pg',2,"Average salary per department.",
+ BLANK('pg',2,"Complete the code to calculate the average salary for each department.",
 `result = df.___('dept')['salary'].___()`,
  [['groupby'],['mean']],"Split by department, then aggregate each group."),
- BLANK('pm',1,"Keep every order, even when the user is unknown.",
+ BLANK('pm',1,"Complete the merge so that every order is kept, even when the user is unknown.",
 `joined = pd.merge(orders, users, on='user_id', how='___')`,
  [['left']],"A left merge keeps all rows of the first frame."),
  BUG('ex',1,"Which line silently hides every possible error?",
  ["def read_config(path):","    try:","        with open(path) as f:","            return json.load(f)","    except:","        pass"],4,"    except (FileNotFoundError, json.JSONDecodeError):\n        logger.exception('bad config'); raise",
  "A bare except also catches Ctrl+C and programming mistakes."),
- ORDER('cm',3,"Write a timing context manager.",
+ ORDER('cm',3,"Arrange the lines to write a context manager that times a block of code.",
  ["import time, contextlib","@contextlib.contextmanager","def timer(label):","    start = time.perf_counter()","    try:","        yield","    finally:","        print(label, time.perf_counter() - start)"],
  "`finally` guarantees the timing prints even if the block raises."),
- BLANK('pv',2,"Label rows without a loop.",
+ BLANK('pv',2,"Complete the code to label each row without using a loop.",
 `df['grade'] = np.___(df['score'] >= 50, 'pass', 'fail')`,
  [['where']],"`np.where` chooses element by element.")
 ];

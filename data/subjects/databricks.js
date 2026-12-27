@@ -148,7 +148,7 @@ Q('cl',3,"Which cluster access mode CANNOT be used with Unity Catalog?",null,
 Q('cl',2,"What is the benefit of a compute pool?",null,
  ["Idle, pre-initialised instances reduce cluster start and autoscaling time","It encrypts the workers","It increases the driver memory","It replaces the Databricks Runtime"],
  "Pools keep a set of ready VMs. You pay the cloud provider for idle instances, but not DBUs for them.");
-Q('cl',1,"What does an LTS Databricks Runtime version mean?",null,
+Q('cl',1,"What does LTS mean in a Databricks Runtime version?",null,
  ["Long-term support – supported for longer, so it is a safer choice for production","Latest test snapshot","Local test server","Low-throughput storage"],
  "Pin production jobs to an LTS runtime and upgrade deliberately.");
 
@@ -168,7 +168,7 @@ Q('db',2,"What is the path format of a file in a Unity Catalog volume?",null,
 Q('db',2,"Why are DBFS mounts (`dbutils.fs.mount`) considered a legacy pattern?",null,
  ["They bypass Unity Catalog governance – external locations and volumes are the recommended replacement","They are slower than local disks","They only work with Parquet","They cannot access cloud storage"],
  "Mounts give workspace-wide access based on the mount's credentials rather than per-user, governed access.");
-Q('db',3,"Which path should Spark use for a file at DBFS location `/tmp/data.csv`, and which for Python's built-in `open()`?",null,
+Q('db',3,"A file is stored at DBFS location `/tmp/data.csv`. Which path should Spark use, and which path should Python's built-in `open()` use?",null,
  ["Spark: `dbfs:/tmp/data.csv`; local file APIs: `/dbfs/tmp/data.csv`","Both: `dbfs:/tmp/data.csv`","Spark: `/dbfs/tmp/data.csv`; local APIs: `dbfs:/tmp/data.csv`","Both: `/tmp/data.csv`"],
  "`dbfs:/` is the Spark/dbutils URI scheme; `/dbfs/` is the local FUSE mount (availability depends on the compute type and access mode).");
 
@@ -288,7 +288,7 @@ Q('al',2,"What is the `_rescued_data` column?",null,
 Q('al',3,"What is the default `cloudFiles.schemaEvolutionMode` when no schema is given, and how does it behave?",null,
  ["`addNewColumns` – the stream fails when new columns appear, and on restart the new columns are added to the schema","`none` – new columns are silently ignored","`failOnNewColumns` – the stream stays failed","`rescue` – new columns are always rescued"],
  "Run Auto Loader in a job with retries so the restart after schema change happens automatically.");
-Q('al',2,"Auto Loader vs COPY INTO – when is Auto Loader preferable?",null,
+Q('al',2,"When is Auto Loader preferable to COPY INTO?",null,
  ["For very large numbers of files (millions) and when you need schema evolution and streaming semantics","For a few hundred files only","When you do not want checkpoints","When you need only SQL"],
  "Both give exactly-once file ingestion. Use `trigger(availableNow=True)` to run Auto Loader as an incremental batch.");
 
@@ -339,7 +339,7 @@ Q('sw',1,"What is a SQL warehouse?",null,
 Q('sw',2,"Which SQL warehouse type offers instant start and Databricks-managed compute?",null,
  ["Serverless","Classic","Legacy","Interactive"],
  "Types are Serverless, Pro and Classic. Serverless starts in seconds and scales quickly.");
-Q('sw',2,"Many analysts run queries at the same time and queries queue. What is the best fix?",null,
+Q('sw',2,"Many analysts run queries at the same time, and their queries have to wait in a queue. What is the best fix?",null,
  ["Increase the warehouse's maximum number of clusters (scale out)","Increase only the Spark version","Run on a single-node cluster","Disable Photon"],
  "A larger T-shirt size (cluster size) speeds up individual heavy queries; more clusters add concurrency.");
 Q('sw',1,"Why set auto stop on a SQL warehouse?",null,
@@ -485,10 +485,10 @@ Q('pf',1,"What does the `OPTIMIZE` command do to a Delta table?",null,
 Q('pf',2,"Why can many tiny files hurt query performance?",null,
  ["Listing, opening and reading metadata for each file adds overhead","Tiny files cannot be compressed at all","Spark reads only the first one","They disable Photon permanently"],
  "Compaction and optimised writes reduce the problem.");
-Q('sw',1,"Which persona is a SQL warehouse mainly meant for?",null,
- ["Analysts and BI tools running SQL","Training deep learning models on GPUs","Compiling Scala libraries","Hosting websites"],
+Q('sw',1,"What is a SQL warehouse mainly meant for?",null,
+ ["Running SQL for analysts and BI tools","Training deep learning models on GPUs","Compiling Scala libraries","Hosting websites"],
  "It is compute optimised for SQL workloads.");
-Q('sw',2,"One very heavy query is slow on a Small warehouse. What is the first scaling lever?",null,
+Q('sw',2,"One very heavy query is slow on a Small warehouse. What should you try first to scale it?",null,
  ["Increase the warehouse size","Increase the maximum number of clusters","Shorten auto stop","Add more dashboards"],
  "Size helps single-query latency; more clusters help concurrency.");
 Q('da',1,"What data source does a dashboard visualisation typically use?",null,
@@ -516,20 +516,20 @@ const CFG={
  copy:`Databricks knowledge test`,
  expert:'You handle the tricky edge cases. Time to mentor others or take on platform-architecture and certification-level scenarios.',
  foot:`Questions are original and written around concepts covered in the free docs/tutorials linked per topic (official Databricks docs, Delta Lake docs, MLflow docs…). Menus and product names change often, so check the current docs if a UI detail differs.`,
- note:`Your list is grouped into ${TOPICS.length} topics. Product names evolve: Delta Live Tables is now part of <b>Lakeflow Declarative Pipelines</b>, Workflows is <b>Lakeflow Jobs</b>, and Lakeview dashboards are <b>AI/BI dashboards</b>. Questions use the concepts that stay the same. For hands-on practice use the free Databricks Free Edition.`
+ note:`This subject covers ${TOPICS.length} topics. Product names evolve: Delta Live Tables is now part of <b>Lakeflow Declarative Pipelines</b>, Workflows is <b>Lakeflow Jobs</b>, and Lakeview dashboards are <b>AI/BI dashboards</b>. Questions use the concepts that stay the same. For hands-on practice use the free Databricks Free Edition.`
 };
 
 /* ============================================================
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- BLANK('al',2,"Complete this Auto Loader stream.",
+ BLANK('al',2,"Complete the code for this Auto Loader stream.",
 `df = (spark.readStream.format("___")
       .option("cloudFiles.format", "json")
       .option("cloudFiles.___", "/Volumes/main/chk/schema")
       .load("/Volumes/main/landing/orders/"))`,
  [['cloudFiles'],['schemaLocation']],"`schemaLocation` stores the inferred schema and its changes."),
- BLANK('cdc',1,"Finish this Delta upsert.",
+ BLANK('cdc',1,"Complete this Delta upsert statement.",
 `MERGE INTO silver.orders t
 USING updates s ON t.order_id = s.order_id
 WHEN ___ THEN UPDATE SET *
@@ -544,7 +544,7 @@ FROM (
 ) x
 WHERE rn = 1`,
  "Databricks also lets you write this with `QUALIFY`; SQLite needs a subquery.","Number the rows per order, newest first."),
- ORDER('lh',2,"Build a Medallion pipeline: Bronze, then Silver, then Gold.",
+ ORDER('lh',2,"Arrange the lines to build a Medallion pipeline: Bronze, then Silver, then Gold.",
  ["raw = spark.read.json('/Volumes/main/landing/orders/')","raw.write.mode('append').saveAsTable('main.bronze.orders')","bronze = spark.table('main.bronze.orders')","clean = bronze.dropDuplicates(['order_id']).filter('amount > 0')","clean.write.mode('overwrite').saveAsTable('main.silver.orders')","daily = spark.table('main.silver.orders').groupBy('order_date').sum('amount')","daily.write.mode('overwrite').saveAsTable('main.gold.daily_sales')"],
  "Each layer reads from the one before it and improves quality."),
  BUG('lh',2,"This daily job loses history. Click the line that causes it.",

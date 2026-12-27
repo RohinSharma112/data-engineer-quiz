@@ -116,7 +116,7 @@ Q('lh',2,"Which maintenance operations keep lakehouse Delta tables healthy?",nul
 Q('wh',1,"What is the Fabric Data Warehouse?",null,
  ["A lake-centric, fully T-SQL warehouse that stores data as Delta Parquet in OneLake and supports ACID transactions","A copy of Azure Synapse dedicated pools","A Power BI dataset","A NoSQL database"],
  "Compute is separated from storage, and there are no infrastructure choices to make.");
-Q('wh',2,"You need INSERT/UPDATE/DELETE statements and stored procedures in T-SQL on your data. Which item?",null,
+Q('wh',2,"You need INSERT/UPDATE/DELETE statements and stored procedures in T-SQL on your data. Which Fabric item should you use?",null,
  ["Warehouse","Lakehouse SQL analytics endpoint","Shortcut","Dataflow Gen2"],
  "The lakehouse SQL endpoint is read-only for tables; the Warehouse supports full T-SQL DML and DDL.");
 Q('wh',2,"How can a query in a warehouse read a table from a lakehouse in the same workspace?",null,
@@ -223,7 +223,7 @@ Q('pl',2,"Which settings does each activity expose to handle transient failures?
 Q('pl',2,"How can one pipeline reuse the logic of another?",null,
  ["Call it with an Invoke pipeline activity, passing parameters","Copy-paste the JSON only","Export it as a Spark job","It is not possible"],
  "Parameterised child pipelines make orchestration modular.");
-Q('pl',2,"Where do you check pipeline run status, durations and re-run from a failed activity?",null,
+Q('pl',2,"Where can you check the status and duration of pipeline runs, and re-run one from a failed activity?",null,
  ["The Monitor hub (monitoring) in Fabric","The OneLake file explorer","The Power BI admin portal only","The Windows event log"],
  "You can drill into the activity runs and see inputs, outputs and error messages.");
 
@@ -264,7 +264,7 @@ Q('lh',1,"Which engine do you typically use in a notebook to transform lakehouse
  ["Apache Spark","SQL Server Agent","Excel macros","Power Query only"],
  "Notebooks support PySpark, Spark SQL, Scala and R.");
 Q('lh',2,"Can you INSERT data through a lakehouse's SQL analytics endpoint?",null,
- ["No, it is read-only for table data","Yes, exactly like a warehouse","Only on Mondays","Only from Excel"],
+ ["No, it is read-only for table data","Yes, exactly like a warehouse","Yes, but only into empty tables","Only from Excel"],
  "Write with Spark or pipelines; use a Warehouse for T-SQL DML.");
 Q('lh',3,"What does `VACUUM` affect in a lakehouse Delta table?",null,
  ["It removes old unreferenced files, which limits how far back time travel can go","It adds V-Order","It creates a shortcut","It changes column types"],
@@ -330,22 +330,22 @@ const CFG={
  copy:`Microsoft Fabric knowledge test`,
  expert:'You handle the tricky edge cases. Time to mentor others or aim at the DP-600 / DP-700 certification level.',
  foot:`Questions are original and written around concepts covered in the free docs/tutorials linked per topic (Microsoft Learn documentation for Microsoft Fabric and Power BI, free Learn training paths…).`,
- note:`"Azure Fabric" is officially <b>Microsoft Fabric</b>. Fabric changes monthly (new features, preview to GA, renamed items), so check Microsoft Learn if something differs. For hands-on practice, use the free Fabric trial and the free Microsoft Learn training path.`
+ note:`The official name is <b>Microsoft Fabric</b>, although it is sometimes called "Azure Fabric". Fabric changes monthly (new features, preview to GA, renamed items), so check Microsoft Learn if something differs. For hands-on practice, use the free Fabric trial and the free Microsoft Learn training path.`
 };
 
 /* ============================================================
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- BLANK('sp',1,"Load a CSV with a header row into a managed Delta table.",
+ BLANK('sp',1,"Complete the code to load a CSV file with a header row into a managed Delta table.",
 `df = spark.read.option("header", ___).csv("Files/raw/sales.csv")
 df.write.format("___").mode("overwrite").saveAsTable("sales")`,
  [['True','"true"',"'true'"],['delta']],"Without the header option the column names are read as data."),
- BLANK('pb',2,"Write two DAX measures.",
+ BLANK('pb',2,"Complete these two DAX measures.",
 `Total Sales = ___(Sales[amount])
 Toronto Sales = ___([Total Sales], Store[city] = "Toronto")`,
  [['SUM'],['CALCULATE']],"`CALCULATE` evaluates a measure under a changed filter context.",true),
- ORDER('pl',2,"Arrange a metadata-driven ingestion pipeline.",
+ ORDER('pl',2,"Arrange the steps of a metadata-driven ingestion pipeline.",
  ["Lookup: read the control table of sources","ForEach: loop over every source row","    Copy data: load that source into Bronze","    Notebook: record the load status for that source","Notebook: transform Bronze to Silver once the loop succeeds"],
  "One generic loop replaces a separate pipeline per source."),
  SQLQ('wh',2,"Return `month` (YYYY-MM) and `revenue` for paid orders, ordered by month. Use `substr(order_date,1,7)` for the month.",

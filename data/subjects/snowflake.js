@@ -84,11 +84,11 @@ Q('vw',1,"How does credit consumption change when you resize a warehouse from Sm
 Q('vw',2,"What do AUTO_SUSPEND and AUTO_RESUME do?",null,
  ["The warehouse suspends after a period of inactivity to stop billing and resumes automatically when a query arrives","They delete idle warehouses","They resize the warehouse nightly","They suspend queries that run too long"],
  "Billing is per second, with a 60-second minimum each time a warehouse starts or resumes.");
-Q('vw',2,"Queries are individually slow because they are heavy. What is the first scaling option to consider?",null,
+Q('vw',2,"Each query is slow because it does a lot of heavy work. Which scaling option should you consider first?",null,
  ["Scale UP: use a larger warehouse size","Scale OUT: add more clusters","Add more databases","Enable Time Travel"],
  "Multi-cluster warehouses (scale out) help with CONCURRENCY – many queued queries – not with a single slow query.");
-Q('vw',2,"Many analysts run queries at the same time and queries queue. Which feature helps?",null,
- ["A multi-cluster warehouse (Enterprise edition or higher) that adds clusters automatically","Increase the Time Travel retention","Use a smaller warehouse","Create a materialized view"],
+Q('vw',2,"Many analysts run queries at the same time, and their queries have to wait in a queue. Which feature helps?",null,
+ ["A multi-cluster warehouse (Enterprise edition or higher) that adds clusters automatically","A longer Time Travel retention period","A smaller warehouse","A materialized view"],
  "Auto-scale mode starts and stops clusters based on load; Maximized mode runs all clusters. The scaling policy is Standard or Economy.");
 Q('vw',3,"How long does the Snowflake result cache keep the results of a query, and does reuse need a running warehouse?",null,
  ["Up to 24 hours (extended when reused); no warehouse compute is needed if the SQL and underlying data are unchanged","1 minute; needs a running warehouse","7 days; needs a Large warehouse","Forever; needs Time Travel"],
@@ -101,7 +101,7 @@ Q('tt',1,"Which query returns a table as it was 5 minutes ago?",null,
 Q('tt',2,"What is the default Time Travel retention, and the maximum for Enterprise edition permanent tables?",null,
  ["1 day by default; up to 90 days","7 days by default; up to 30 days","90 days by default; unlimited","0 days by default; up to 7 days"],
  "Controlled by `DATA_RETENTION_TIME_IN_DAYS`. Standard edition allows at most 1 day.");
-Q('tt',2,"You dropped a table by mistake an hour ago. What is the fastest recovery?",null,
+Q('tt',2,"You dropped a table by mistake an hour ago. What is the fastest way to recover it?",null,
  ["`UNDROP TABLE t` (within the Time Travel retention period)","Restore from a nightly backup file","Contact Snowflake and wait","Re-run the load from scratch"],
  "`UNDROP` also works for schemas and databases.");
 Q('tt',2,"What is Fail-safe?",null,
@@ -218,7 +218,7 @@ Q('cl',3,"How many columns does Snowflake generally recommend in a clustering ke
 Q('so',1,"What is the Search Optimization Service for?",null,
  ["Speeding up selective point-lookup queries (for example equality or IN on a few rows) on large tables","Speeding up full-table aggregations","Compressing storage","Loading files faster"],
  "It maintains persistent search access paths. Enterprise edition or higher is required.");
-Q('so',2,"How do you enable it on a table?",null,
+Q('so',2,"How do you enable search optimization on a table?",null,
  ["`ALTER TABLE t ADD SEARCH OPTIMIZATION` (optionally `ON EQUALITY(col)`)","`CREATE INDEX ON t(col)`","`ALTER TABLE t CLUSTER BY (col)`","`SET SEARCH_OPTIMIZATION = ON`"],
  "You can limit it to specific columns and search methods (EQUALITY, SUBSTRING, GEO).");
 Q('so',2,"What are the costs of search optimization?",null,
@@ -278,7 +278,7 @@ Q('qp',2,"Which indicator suggests the warehouse was overloaded by concurrency?"
 Q('rb',1,"How does Snowflake's role-based access control work?",null,
  ["Privileges are granted to roles, and roles are granted to users (and to other roles, forming a hierarchy)","Privileges are granted directly to users only","Access depends on the user's IP address only","Every user has all privileges"],
  "A session uses one primary role plus optional secondary roles.");
-Q('rb',2,"Which is a best practice regarding ACCOUNTADMIN?",null,
+Q('rb',2,"Which of these is a best practice for the ACCOUNTADMIN role?",null,
  ["Use it rarely, for account-level tasks, and not for everyday object creation or queries","Use it for all daily work","Grant it to every analyst","Share it between users"],
  "Create objects with SYSADMIN (or custom roles that roll up to it), manage users/roles with USERADMIN/SECURITYADMIN.");
 Q('rb',2,"Why grant custom roles to SYSADMIN?",null,
@@ -372,7 +372,7 @@ Q('mv',2,"Can a Snowflake materialized view join two tables?",null,
 Q('qp',1,"Which part of the Query Profile helps you find the bottleneck?",null,
  ["The most expensive operator nodes","The user's role name","The table comment","The region name"],
  "Each node shows its share of time plus statistics.");
-Q('qp',2,"Spilling to local disk indicates what?",null,
+Q('qp',2,"What does spilling to local disk indicate?",null,
  ["The operation did not fit in the warehouse's memory","The network is down","The result cache was used","A permission error"],
  "Reduce the data processed or use a larger warehouse.");
 Q('rb',1,"To what are privileges granted in Snowflake's role-based model?",null,
@@ -381,10 +381,10 @@ Q('rb',1,"To what are privileges granted in Snowflake's role-based model?",null,
 Q('rb',2,"Which command switches the active primary role in a session?",null,
  ["`USE ROLE`","`SET ROLE_NAME`","`SWITCH USER`","`GRANT ROLE`"],
  "`USE SECONDARY ROLES` can activate others as well.");
-Q('sp',1,"Which object does a pipe wrap?",null,
+Q('sp',1,"Which statement does a pipe wrap?",null,
  ["A `COPY INTO` statement","A `MERGE` statement","A `DELETE` statement","A `CREATE USER` statement"],
  "The pipe defines what to load and from which stage.");
-Q('sp',2,"Which file size is generally recommended for loading (compressed)?",null,
+Q('sp',2,"What compressed file size is generally recommended for loading data?",null,
  ["Roughly 100–250 MB","1 KB","Exactly 10 GB","Size never matters"],
  "Many tiny files add overhead; huge files limit parallelism.");
 
@@ -401,17 +401,17 @@ const CFG={
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- BLANK('tt',2,"Query the table as it was 5 minutes ago.",
+ BLANK('tt',2,"Complete the query to read the table as it was 5 minutes ago.",
 `SELECT * FROM orders ___(OFFSET => -60*5);`,
  [['AT']],"`OFFSET` is in seconds relative to now.",true),
- BLANK('zc',1,"Clone a table for development and track its changes.",
+ BLANK('zc',1,"Complete the statements to clone a table for development and to track changes to the original table.",
 `CREATE TABLE orders_dev ___ orders;
 CREATE ___ orders_changes ON TABLE orders;`,
  [['CLONE'],['STREAM']],"A clone copies metadata only; a stream records row changes.",true),
- BUG('vw',2,"This warehouse keeps burning credits while idle. Click the cause.",
+ BUG('vw',2,"This warehouse keeps using credits while it is idle. Click the line that causes it.",
  ["CREATE WAREHOUSE etl_wh","  WAREHOUSE_SIZE = 'XSMALL'","  AUTO_SUSPEND = 0","  AUTO_RESUME = TRUE;"],2,"  AUTO_SUSPEND = 60",
  "A value of 0 means the warehouse never suspends automatically."),
- ORDER('sp',2,"Set up auto-ingest: stage first, then table, then pipe.",
+ ORDER('sp',2,"Arrange the statements to set up auto-ingest: the stage first, then the table, then the pipe.",
  ["CREATE STAGE sales_stage URL='s3://bucket/sales/' STORAGE_INTEGRATION = s3_int;","CREATE TABLE raw_sales (id INT, amount NUMBER(10,2), sold_at TIMESTAMP);","CREATE PIPE sales_pipe AUTO_INGEST = TRUE AS","  COPY INTO raw_sales FROM @sales_stage","  FILE_FORMAT = (TYPE = CSV);"],
  "The pipe wraps a COPY statement, so its stage and table must exist first."),
  SQLQ('st',2,"A stream delivered several versions per order. Return `order_id` and the latest `status` from `raw_orders`.",

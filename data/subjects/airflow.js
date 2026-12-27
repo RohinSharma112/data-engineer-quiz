@@ -138,7 +138,7 @@ Q('sn',2,"What do `poke_interval` and `timeout` mean on a sensor?",null,
 Q('sn',3,"What is the advantage of a deferrable sensor/operator (`deferrable=True`)?",null,
  ["The wait is handed to the async triggerer process, releasing the worker slot entirely and allowing thousands of waits cheaply","It runs on the web server","It skips the waiting","It retries faster"],
  "It requires the triggerer component to be running and a provider that implements a trigger.");
-Q('sn',3,"Using `ExternalTaskSensor` to wait for a task in another DAG, what often goes wrong?",null,
+Q('sn',3,"When you use `ExternalTaskSensor` to wait for a task in another DAG, what often goes wrong?",null,
  ["The two DAGs' logical dates/schedules do not line up, so the sensor looks for a run that doesn't exist – set `execution_delta` or `execution_date_fn`","It cannot see other DAGs at all","It always succeeds immediately","It modifies the other DAG"],
  "By default it waits for a run with the SAME logical date. Consider datasets/assets for data-aware dependencies instead.");
 Q('sn',2,"What does `soft_fail=True` do on a sensor?",null,
@@ -196,13 +196,13 @@ Q('xc',2,"How do you read an upstream XCom inside a templated field?",null,
  "Templates have access to `ti`, `ds`, `params`, `var`, `conn` and more.");
 
 /* ---------- SCHEDULING ---------- */
-Q('sc',1,"Which are valid values for `schedule`?",null,
+Q('sc',1,"Which of these are valid values for `schedule`?",null,
  ["A cron string like `'0 6 * * *'`, a preset like `'@daily'`, a timedelta, `None`, or a timetable/dataset list","Only `'daily'` and `'hourly'`","Only integers of seconds","Only a start date"],
  "`schedule=None` means the DAG runs only when triggered manually or via the API. (`schedule_interval` is the older name, removed in Airflow 3.)");
 Q('sc',2,"What does a run's `logical_date` (formerly `execution_date`) represent in a scheduled run?",null,
  ["The START of the data interval the run covers","The moment the run actually began","The end of the data interval","The time the DAG file was saved"],
  "`data_interval_start` and `data_interval_end` are available too. Airflow 3 no longer exposes `execution_date`.");
-Q('sc',3,"`start_date=2025-01-01`, `schedule='@daily'`. When does the FIRST scheduled run start, and what is its logical date?",null,
+Q('sc',3,"A DAG has `start_date=2025-01-01` and `schedule='@daily'`. When does its FIRST scheduled run start, and what is that run's logical date?",null,
  ["On 2025-01-02 00:00, with logical date 2025-01-01 – runs start after the interval ends","On 2025-01-01 00:00, with logical date 2025-01-01","On 2025-01-01 12:00","On 2025-01-03 00:00"],
  "Cron-based schedules run at the END of the data interval. Newer timetables such as `CronTriggerTimetable` run at the cron time itself.");
 Q('sc',1,"What does `schedule=None` mean?",null,
@@ -265,7 +265,7 @@ Q('dd',3,"How does dynamic task mapping differ from creating tasks in a Python `
 Q('dd',3,"Why is calling `Variable.get('x')` or an API at the top level of a DAG file a problem?",null,
  ["It runs on every parse (very frequently), hammering the database or API – use Jinja `{{ var.value.x }}` or fetch inside tasks","Variables cannot be read in DAG files","It changes the DAG id","It breaks XCom"],
  "Templates are rendered only when the task runs.");
-Q('dd',3,"What does this do?",
+Q('dd',3,"What does this code do?",
 `add.partial(y=10).expand(x=[1, 2, 3])`,
  ["Creates 3 mapped task instances with x=1, 2, 3 and the constant y=10","Creates 1 task with x=[1, 2, 3]","Adds 10 to the list","Raises a syntax error"],
  "`partial` supplies the same arguments to every instance; `expand` supplies the varying ones.");
@@ -283,14 +283,14 @@ Q('tg',1,"What are TaskGroups for?",null,
 Q('tg',2,"How do you define a TaskGroup?",null,
  ["`with TaskGroup('extract') as tg:` (or the `@task_group` decorator)","`TaskGroup.create('extract')`","`dag.group('extract')`","`@group('extract')` on a DAG"],
  "Tasks created inside the `with` block belong to the group.");
-Q('tg',2,"A task `load_a` inside TaskGroup `extract`. What is its `task_id` by default?",null,
+Q('tg',2,"A task `load_a` is inside the TaskGroup `extract`. What is its `task_id` by default?",null,
  ["`extract.load_a`","`load_a`","`extract_load_a`","`extract/load_a`"],
  "The prefix avoids clashes; disable with `prefix_group_id=False` if you must.");
 Q('tg',2,"Why were TaskGroups introduced to replace SubDAGs?",null,
  ["SubDAGs ran as separate DAG runs with their own scheduling and could cause deadlocks and executor issues; TaskGroups are purely UI/logical grouping","SubDAGs were faster","TaskGroups need no Python","SubDAGs were never supported"],
  "SubDAGs are deprecated in Airflow 2 and removed in Airflow 3.");
 Q('tg',2,"What does `start >> my_group >> end` do?",null,
- ["start precedes the group's root tasks and end follows the group's leaf tasks","Only the first task of the group is linked","It is invalid","All tasks of the group run before start"],
+ ["`start` runs before the group's first tasks, and `end` runs after its last tasks","Only the first task of the group is linked","It is invalid","All tasks of the group run before start"],
  "Dependencies inside the group are defined within it.");
 Q('tg',3,"What does `TaskGroup('g', prefix_group_id=False)` change?",null,
  ["Task ids inside the group are NOT prefixed with the group id","The group becomes hidden","The group runs on its own pool","The group cannot have dependencies"],
@@ -312,7 +312,7 @@ Q('vr',2,"How can you define a Variable `region` without touching the database?"
 Q('vr',3,"In what order does Airflow look for a Variable or Connection?",null,
  ["Secrets backend, then environment variables, then the metadata database","Metadata DB, then environment variables, then secrets backend","Environment variables only","Alphabetical by source"],
  "The first match wins, so a secrets backend can override DB values.");
-Q('vr',2,"`Variable.get('missing_key')` without a default does what?",null,
+Q('vr',2,"What happens when you call `Variable.get('missing_key')` without a default?",null,
  ["Raises a `KeyError`","Returns None","Returns an empty string","Creates the variable"],
  "Provide a default (`default_var=` in Airflow 2, `default=` in Airflow 3) or handle the exception.");
 
@@ -337,7 +337,7 @@ Q('cn',1,"What is the best practice for credentials used by DAGs?",null,
  "Secrets backends: AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault, and others.");
 
 /* ---------- MONITORING ---------- */
-Q('mo',1,"Which UI view helps find slow tasks and see overlaps of task execution over time?",null,
+Q('mo',1,"Which UI view helps you find slow tasks and see which task runs overlap in time?",null,
  ["Gantt chart (and the task duration view)","Code view","Calendar view","Audit log"],
  "Grid view shows run/task history, Graph view shows the dependency structure.");
 Q('mo',2,"Why configure remote logging (S3, GCS, Azure Blob …) in production?",null,
@@ -392,7 +392,7 @@ Q('op',2,"After a `BranchPythonOperator`, a join task is always skipped. Which t
 Q('sn',1,"Which sensor waits for a file to appear on a filesystem?",null,
  ["FileSensor","TimeDeltaSensor","HttpOperator","SQLExecuteQueryOperator"],
  "Object stores have their own sensors, such as `S3KeySensor`.");
-Q('sn',3,"Many long-waiting sensors in poke mode can stall a deployment. Why?",null,
+Q('sn',3,"Why can many long-waiting sensors in poke mode stall a deployment?",null,
  ["Each occupies a worker slot the whole time it waits","They delete the metadata database","They disable the scheduler permanently","They compile every DAG again"],
  "Use reschedule mode or deferrable sensors, which free the slot while waiting.");
 Q('tf',1,"Which decorator turns a Python function into an Airflow task?",null,
@@ -422,7 +422,7 @@ Q('rt',2,"Which exception makes a task fail immediately without using its remain
 Q('pl',1,"Where can you create and size a pool?",null,
  ["In the UI under Admin → Pools, or with the CLI or API","Only by editing Airflow source code","In the DAG's `tags`","In the operator's docstring"],
  "Then reference it with `pool='name'` on tasks.");
-Q('pl',2,"You must allow no more than 3 concurrent calls to a fragile API across many DAGs. What do you use?",null,
+Q('pl',2,"You must allow no more than 3 concurrent calls to a fragile API across many DAGs. What should you use?",null,
  ["A pool with 3 slots assigned to all the tasks that call it","`max_active_runs=3` on one DAG","`retries=3`","A TaskGroup"],
  "Pools are shared across DAGs, unlike per-DAG limits.");
 Q('dd',1,"What method creates dynamically mapped task instances?",null,
@@ -440,7 +440,7 @@ Q('tg',2,"Which decorator creates a task group in TaskFlow style?",null,
 Q('vr',1,"How do you read a JSON Variable as a Python dict?",null,
  ["`Variable.get('cfg', deserialize_json=True)`","`Variable.json('cfg')`","`Variable.cfg`","`eval(Variable('cfg'))`"],
  "In templates you can use `{{ var.json.cfg }}`.");
-Q('vr',2,"Which is the best use of Variables?",null,
+Q('vr',2,"Which of these is the best use of Variables?",null,
  ["Small runtime configuration values that may change without a code deployment","Passing data between tasks","Storing large datasets","Replacing version control for DAG code"],
  "Data between tasks belongs in XCom or external storage.");
 Q('cn',1,"How do operators usually refer to a stored Connection?",null,
@@ -475,25 +475,25 @@ const CFG={
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- ORDER('tf',2,"Assemble a TaskFlow DAG. Define the tasks in the order they run.",
+ ORDER('tf',2,"Arrange the lines to build a TaskFlow DAG. Define the tasks in the order they run.",
  ["@dag(schedule='@daily', start_date=datetime(2026, 1, 1), catchup=False)","def sales_pipeline():","    @task","    def extract():","        return [120, 80, 200]","    @task","    def total(values):","        print(sum(values))","    total(extract())","sales_pipeline()"],
  "Calling the DAG function at the end is what registers it."),
- BLANK('rt',1,"Give the task 3 retries, 5 minutes apart.",
+ BLANK('rt',1,"Complete the code to give the task 3 retries, 5 minutes apart.",
 `@task(___=3, retry_delay=timedelta(___=5))
 def load():
     ...`,
  [['retries'],['minutes']],"`retry_delay` takes a timedelta."),
- BLANK('dag',1,"Run `extract`, then both loads, then `check`.",
+ BLANK('dag',1,"Complete the line so that `extract` runs first, then both load tasks, and then `check`.",
 `extract ___ [load_a, load_b] ___ check`,
  [['>>'],['>>']],"`>>` sets downstream dependencies."),
  BUG('dag',2,"Click the line that slows the scheduler on every DAG parse.",
  ["import requests","from datetime import datetime","from airflow import DAG","rates = requests.get('https://api.example.com/rates').json()","with DAG('fx', start_date=datetime(2026, 1, 1), schedule='@daily') as dag:","    ..."],3,"# make the request inside a task instead",
  "Top-level code runs every time the file is parsed."),
- BLANK('dd',2,"Create one mapped task instance per file.",
+ BLANK('dd',2,"Complete the code to create one mapped task instance for each file.",
 `files = list_files()
 process.___(path=files)`,
  [['expand']],"Dynamic task mapping decides the count at run time."),
- BLANK('sn',2,"Free the worker slot between checks.",
+ BLANK('sn',2,"Complete the sensor so that it frees the worker slot between checks.",
 `FileSensor(task_id="wait", filepath="/data/in.csv",
            poke_interval=300, mode="___")`,
  [['reschedule']],"In reschedule mode the slot is released while waiting.")

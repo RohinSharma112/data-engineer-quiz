@@ -123,16 +123,16 @@ Q('req',1,"Which of these is a NON-functional requirement?",null,
 Q('req',1,"What is a good first step in a system design discussion?",null,
  ["Clarify requirements and scope, and agree on scale (users, QPS, data size) before drawing boxes","Choose the database vendor","Start coding the API","List every technology you know"],
  "Typical flow: requirements → estimation → high-level design → deep dive on bottlenecks → trade-offs and failure handling.");
-Q('req',2,"100 million requests per day is roughly how many requests per second on average?",null,
+Q('req',2,"A system receives 100 million requests per day. Roughly how many requests per second is that on average?",null,
  ["About 1,200 QPS (100,000,000 / 86,400 ≈ 1,157)","About 12 QPS","About 120,000 QPS","About 100 QPS"],
  "Plan for peak, usually 2–5× the average, not for the average.");
-Q('req',2,"1 million new records per day, 1 KB each, retained for 5 years. About how much raw storage?",null,
+Q('req',2,"A system stores 1 million new records per day, each 1 KB, and keeps them for 5 years. About how much raw storage does it need?",null,
  ["About 1.8 TB (1 GB/day × 365 × 5)","About 5 GB","About 180 GB","About 180 TB"],
  "Then multiply for replication (often 3×), indexes and overhead.");
 Q('req',2,"Why does the read-to-write ratio matter for the design?",null,
  ["It drives choices such as caching and read replicas (read-heavy) or log-structured storage and partitioning (write-heavy)","It decides the programming language","It only affects the UI","It is irrelevant to architecture"],
  "Always ask: is the workload read-heavy, write-heavy or balanced?");
-Q('req',2,"Which is the slowest operation in this list?",null,
+Q('req',2,"Which of these operations is the slowest?",null,
  ["A network round trip between continents (~100+ ms)","A main-memory reference (~100 ns)","An SSD random read (~100 µs)","A round trip inside one data center (~0.5 ms)"],
  "Typical orders of magnitude: memory ns, SSD tens-to-hundreds of µs, same-DC network sub-millisecond, cross-continent tens to hundreds of ms.");
 
@@ -206,7 +206,7 @@ Q('db',3,"What is the difference between OLTP and OLAP workloads?",null,
 Q('sh',1,"What is leader–follower (primary–replica) replication?",null,
  ["Writes go to the leader, which replicates changes to followers that serve reads and act as failover candidates","All nodes accept writes with no coordination","Followers only store backups offline","Replicas are read and written independently"],
  "It improves read scalability and availability, but replicas may lag.");
-Q('sh',2,"A user updates their profile and immediately sees the old data. What is the likely cause, and a fix?",null,
+Q('sh',2,"A user updates their profile and immediately sees the old data. What is the likely cause, and how do you fix it?",null,
  ["Replica lag; read your own recent writes from the leader (or route by session/timestamp)","A hash collision; add an index","A DNS problem; flush the cache","A deadlock; retry"],
  "This is the read-your-writes consistency problem in asynchronous replication.");
 Q('sh',2,"What is the trade-off of hash-based sharding compared with range-based sharding?",null,
@@ -219,7 +219,7 @@ Q('sh',2,"Why are cross-shard joins and transactions considered expensive?",null
  ["Data lives on different nodes, so queries need network hops and coordination (and distributed transactions are hard)","Shards use different SQL dialects","Sharding disables indexes","They are forbidden by the SQL standard"],
  "Pick a shard key so that the most common queries and transactions stay within one shard.");
 Q('sh',3,"In a quorum-replicated store with N=3 replicas, which setting gives overlapping read and write quorums?",null,
- ["W=2 and R=2 (W + R > N)","W=1 and R=1","W=1 and R=2 with N=3","W=0 and R=3"],
+ ["W=2 and R=2 (W + R > N)","W=1 and R=1","W=1 and R=2","W=0 and R=3"],
  "If W + R > N, every read quorum intersects every write quorum, so a read sees the latest acknowledged write (absent other failures).");
 
 /* ---------- CONSISTENCY, CAP, TRANSACTIONS ---------- */
@@ -252,7 +252,7 @@ Q('mq',2,"What is the difference between a queue (point-to-point) and publish/su
 Q('mq',2,"In Kafka, what is guaranteed about ordering and parallelism?",null,
  ["Order is guaranteed only within a partition; within a consumer group, parallelism is limited by the number of partitions","Order is guaranteed across a whole topic","Each message is delivered to every consumer in the group","Partitions are consumed by several consumers of the same group simultaneously"],
  "More partitions allow more parallel consumers, but ordering across partitions is lost.");
-Q('mq',2,"Which delivery semantics do most messaging systems provide by default, and how do you cope with it?",null,
+Q('mq',2,"Which delivery semantics do most messaging systems provide by default, and how do you cope with this?",null,
  ["At-least-once: duplicates are possible, so consumers must be idempotent","Exactly-once always, with no extra work","At-most-once, so no duplicates and no loss","Randomly either"],
  "Exactly-once effects are achieved through idempotent producers/consumers or transactions plus idempotent sinks.");
 Q('mq',3,"A message keeps failing processing. What is the standard pattern?",null,
@@ -298,7 +298,7 @@ Q('ms',2,"What does a circuit breaker do?",null,
 Q('ms',3,"What problem does the transactional outbox pattern solve?",null,
  ["The dual-write problem: it stores the event in an outbox table in the same database transaction as the state change, and a relay publishes it afterwards","Slow queries","Cache invalidation","Service discovery"],
  "It avoids a state where the database commit succeeded but the message publish failed (or vice versa). Often combined with CDC.");
-Q('ms',3,"Choreography versus orchestration in sagas?",null,
+Q('ms',3,"In sagas, what is the difference between choreography and orchestration?",null,
  ["Choreography: services react to each other's events; orchestration: a central coordinator tells each service what to do next","They are identical","Orchestration uses no messages","Choreography needs a coordinator"],
  "Choreography is decentralised but harder to follow; orchestration is explicit but adds a central component.");
 
@@ -369,13 +369,13 @@ Q('st',2,"What are storage tiers and lifecycle policies?",null,
  "Example: raw logs stay hot for 30 days, then move to infrequent-access and archive.");
 
 /* ---------- MORE QUESTIONS ---------- */
-Q('req',1,"Which is a functional requirement?",null,
+Q('req',1,"Which of these is a functional requirement?",null,
  ["Users can upload a photo","99.9% availability","p99 latency under 200 ms","Data encrypted at rest"],
  "Functional requirements say what the system does.");
 Q('req',2,"A service gets 1,000 requests per second with 2 KB responses. What is the outbound bandwidth?",null,
  ["About 2 MB/s","About 2 KB/s","About 200 MB/s","About 2 GB/s"],
  "1,000 × 2 KB = 2,000 KB per second.");
-Q('sc',1,"Which is an example of horizontal scaling?",null,
+Q('sc',1,"Which of these is an example of horizontal scaling?",null,
  ["Adding more servers","Adding RAM to one server","Buying a faster CPU","Enlarging one disk"],
  "It needs work to be distributable across machines.");
 Q('sc',2,"Which load-balancing method sends each request to the server with the fewest active connections?",null,
@@ -387,7 +387,7 @@ Q('ca',1,"What does TTL mean for a cached entry?",null,
 Q('ca',2,"What is a cache hit ratio?",null,
  ["The share of lookups served from the cache","The cache's memory size","Writes per second","The number of keys deleted"],
  "A low ratio means the cache adds cost with little benefit.");
-Q('db',1,"Which database type stores data as key to value pairs?",null,
+Q('db',1,"Which database type stores data as key-value pairs?",null,
  ["Key-value store","Relational database","Graph database","Spreadsheet"],
  "Examples include Redis and DynamoDB.");
 Q('db',2,"Why might an OLAP system use columnar storage?",null,
@@ -452,7 +452,7 @@ Q('etl',1,"What is a staging area used for?",null,
 Q('etl',2,"When is classic ETL a better fit than ELT?",null,
  ["When sensitive fields must be masked or removed before the data is stored in the target","When the target has cheap, elastic compute","When you want to keep all raw data in the warehouse","When transformations are written in the warehouse's SQL"],
  "Transforming before loading keeps raw sensitive values out of the target.");
-Q('etl',2,"Incremental extraction uses `WHERE updated_at > :last_run`. Which change will it miss?",null,
+Q('etl',2,"An incremental extraction uses `WHERE updated_at > :last_run`. Which kind of change will it miss?",null,
  ["Hard deletes in the source","Newly inserted rows","Updates that set `updated_at` correctly","Rows with large text columns"],
  "A deleted row no longer exists to be selected. Use soft deletes, CDC or periodic reconciliation.");
 Q('etl',2,"A load step fails halfway and is retried. Which design avoids duplicate rows?",null,
@@ -469,7 +469,7 @@ Q('etl',3,"A source adds a new column without notice. What is the most robust pi
  "Schema contracts make it explicit which changes are safe and which need coordination.");
 
 /* ---------- STREAMING PIPELINE ---------- */
-Q('stp',1,"Which describes data handled by a streaming pipeline?",null,
+Q('stp',1,"Which of these describes the data handled by a streaming pipeline?",null,
  ["Unbounded: new events keep arriving","A fixed file that is read once a month","Only data already in the warehouse","Only images"],
  "Results are updated continuously rather than computed once at the end.");
 Q('stp',1,"What is the difference between event time and processing time?",null,
@@ -513,7 +513,7 @@ Q('bat',2,"A job reads 2 TB. Each worker processes 200 MB/s and there are 20 wor
 Q('bat',2,"One task in a join stage runs for an hour while the others finish in a minute. What is the likely cause?",null,
  ["Data skew: one key holds far more rows than the others","Too many columns in the output","The scheduler's time zone","A missing dashboard"],
  "Salting, broadcast joins or splitting the hot key can help.");
-Q('bat',3,"A nightly job takes 5 hours, grows 10% a month and must finish within 6. What is the best direction?",null,
+Q('bat',3,"A nightly job takes 5 hours, and its run time grows by 10% a month. It must finish within 6 hours. What is the best approach?",null,
  ["Process only new or changed data and scale compute, before the deadline is breached","Wait until it fails","Start it at random times","Remove all data quality checks"],
  "Incremental processing keeps run time tied to daily change rather than total history.");
 Q('bat',3,"Why do thousands of tiny output files hurt downstream batch jobs?",null,
@@ -562,7 +562,7 @@ Q('lhs',2,"What is the role of the catalog in a lakehouse?",null,
 Q('lhs',2,"Streaming writes create many small files in a lakehouse table. What is the standard remedy?",null,
  ["Run regular compaction","Partition by the event's unique ID","Disable transactions","Convert the files to plain text"],
  "Compaction rewrites them into fewer, larger files.");
-Q('lhs',2,"Which is a poor partition column for a large events table?",null,
+Q('lhs',2,"Which of these is a poor partition column for a large events table?",null,
  ["`event_id`","`event_date`","`region`","`event_month`"],
  "A unique value per row creates an enormous number of tiny partitions.");
 Q('lhs',3,"How do lakehouse table formats typically handle two writers committing at once?",null,
@@ -582,7 +582,7 @@ Q('dwh',1,"In a star schema, what does a fact table hold?",null,
 Q('dwh',2,"Why declare the grain of a fact table first?",null,
  ["It defines what one row means and prevents mixing levels of detail","It sets the file compression","It chooses the cloud region","It removes the need for dimensions"],
  "Mixed grain leads to double counting.");
-Q('dwh',2,"A customer moves city and past sales must still report under the old city. What do you use?",null,
+Q('dwh',2,"A customer moves city and past sales must still be reported under the old city. What should you use?",null,
  ["A Type 2 slowly changing dimension","A Type 1 overwrite","A temporary table","A larger fact column"],
  "Each version of the customer has its own surrogate key.");
 Q('dwh',2,"Why does separating compute from storage help a warehouse?",null,
@@ -594,12 +594,12 @@ Q('dwh',2,"What is the purpose of a materialized view or aggregate table?",null,
 Q('dwh',3,"A fact arrives before its customer exists in the dimension. What is a common approach?",null,
  ["Insert a placeholder dimension row and fill in the details when they arrive","Discard the fact","Assign it to a random customer","Stop all loads permanently"],
  "This is often called an inferred member.");
-Q('dwh',3,"Dashboards slow down every time the large nightly load runs. Which change targets the cause?",null,
+Q('dwh',3,"Dashboards slow down every time the large nightly load runs. Which change addresses the root cause?",null,
  ["Run loading and reporting on separate compute","Add more colours to the dashboard","Turn off statistics","Store dates as strings"],
  "Workload isolation stops the two from competing for resources.");
 
 /* ---------- REAL-TIME ANALYTICS ---------- */
-Q('rta',1,"Which is a typical real-time analytics architecture?",null,
+Q('rta',1,"Which of these is a typical real-time analytics architecture?",null,
  ["Events → message log → stream processor → fast analytical store → dashboard","Spreadsheet → email → printer","Nightly dump → monthly report","Browser → CSS → cache only"],
  "Each stage can scale and fail independently.");
 Q('rta',1,"What should you pin down when someone asks for a real-time dashboard?",null,
@@ -614,13 +614,13 @@ Q('rta',2,"Why not run heavy live dashboards directly on the production OLTP dat
 Q('rta',2,"What is the trade-off of pre-aggregating events to one row per minute?",null,
  ["Queries are faster and cheaper, but detail within the minute is lost","Queries get slower and keep all detail","Storage grows without any benefit","Events can no longer arrive"],
  "Keep raw data in cheap storage if you may need to drill down or recompute.");
-Q('rta',2,"Thousands of users open the same live dashboard. What reduces load most simply?",null,
+Q('rta',2,"Thousands of users open the same live dashboard. What is the simplest way to reduce the load?",null,
  ["Cache results for a few seconds or serve pre-aggregated tables","Recompute from raw events for each viewer","Add more columns","Disable indexes"],
  "A short TTL keeps data fresh while sharing the work.");
 Q('rta',3,"Live totals differ slightly from the next day's official report. What is a sound design?",null,
  ["Label live figures as provisional and reconcile them with a batch recompute that includes late data","Delete the official report","Edit the numbers by hand","Drop all late events and never mention it"],
  "Late, duplicate and corrected events are normal in streams.");
-Q('rta',3,"Which technique gives p99 latency over huge streams with little memory?",null,
+Q('rta',3,"Which technique can calculate p99 latency over huge streams using little memory?",null,
  ["Approximate quantile sketches","Sorting every event ever received","Averaging the averages","Sampling only the first event"],
  "Sketches such as t-digest trade a little accuracy for bounded memory and can be merged.");
 
@@ -643,7 +643,7 @@ Q('uber',2,"Raw GPS pings are needed later for model training. Where should they
 Q('uber',2,"A trip moves through requested, accepted, started and completed. Which fact design tracks durations between steps well?",null,
  ["An accumulating snapshot with a timestamp per milestone","A factless date table","A single junk dimension","A table with only the final fare"],
  "The row is updated as the trip progresses. Keep the raw events too.");
-Q('uber',3,"A surge-pricing signal must reflect demand in the last few minutes per area. What design fits?",null,
+Q('uber',3,"A surge-pricing signal must reflect demand in the last few minutes per area. Which design fits this requirement?",null,
  ["Stream processing with sliding windows per cell, writing to a low-latency store","A weekly batch job","Manual spreadsheet updates","Querying the raw data lake on every ride request"],
  "Pricing reads a precomputed value instead of aggregating on demand.");
 Q('uber',3,"A driver goes through a tunnel and their events arrive two minutes late. How should analytics handle this?",null,
@@ -666,7 +666,7 @@ Q('nflx',2,"Which store suits the 'continue watching' position for each profile 
 Q('nflx',2,"You calculate hours watched from heartbeats that can be resent. How do you avoid double counting?",null,
  ["De-duplicate on playback session ID and sequence number before aggregating","Count every message received","Halve the final total","Disable retries on all devices"],
  "A stable identifier makes resent events recognisable.");
-Q('nflx',2,"Operations want to spot rebuffering spikes within a minute. What do you build?",null,
+Q('nflx',2,"The operations team wants to spot spikes in video buffering within a minute. What should you build?",null,
  ["A streaming aggregation by region, device and CDN with alerting","A monthly report","A manual survey of viewers","A yearly batch over raw logs"],
  "The dimensions help locate the source of the problem quickly.");
 Q('nflx',3,"Why split an uploaded title into chunks in a media processing pipeline?",null,
@@ -698,7 +698,7 @@ Q('yt',2,"Which data retention design is sensible for years of view analytics?",
 Q('yt',3,"How would you find the top 100 videos of the last hour from a huge event stream?",null,
  ["Count per video in sliding windows and maintain a top-K, optionally with approximate sketches","Sort the full history on each request","Pick videos at random","Ask each client for its favourite"],
  "Partition counting by video, then merge the partial top lists.");
-Q('yt',3,"One video goes viral and its partition is overloaded. What helps?",null,
+Q('yt',3,"One video goes viral and its partition is overloaded. What would help?",null,
  ["Spread the hot key over several sub-keys, aggregate partially, then combine","Stop counting that video","Put all videos in that partition","Lower the replication factor to zero"],
  "This is key salting with two-stage aggregation.");
 
@@ -786,14 +786,14 @@ const CFG={
  copy:`System design knowledge test`,
  expert:'You handle the tricky edge cases. Time to mentor others or lead architecture reviews and design interviews.',
  foot:`Questions are original and written around concepts covered in the free docs/tutorials linked per topic (the System Design Primer, Google SRE book, Azure Architecture Center, Kafka and Redis docs, Cloudflare Learning Center…).`,
- note:`Covers ${TOPICS.length} topics: core system design concepts, data pipeline patterns and design case studies. The case studies are practice scenarios, not descriptions of how those companies actually build their systems. Real designs have several valid answers, so sketch yours and explain the trade-offs aloud.`
+ note:`This subject covers ${TOPICS.length} topics: core system design concepts, data pipeline patterns and design case studies. The case studies are practice scenarios, not descriptions of how those companies actually build their systems. Real designs have several valid answers, so sketch yours and explain the trade-offs aloud.`
 };
 
 /* ============================================================
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- SQLQ('click',3,"Sessionise clickstream data. A new session starts after **more than 30 minutes** of inactivity. Return `user_id` and `sessions`.",
+ SQLQ('click',3,"Group clickstream events into sessions. A new session starts after **more than 30 minutes** of inactivity. Return `user_id` and `sessions`.",
  `SELECT user_id, SUM(is_new) AS sessions
 FROM (
   SELECT user_id,
@@ -818,13 +818,13 @@ SELECT s.account, s.total AS source_total, COALESCE(t.total, 0) AS target_total
 FROM s LEFT JOIN t ON t.account = s.account
 WHERE s.total <> COALESCE(t.total, 0)`,
  "Aggregate both sides to the same grain before comparing.","Total each ledger per account first."),
- ORDER('cdc',2,"Order the journey of one row change through a CDC pipeline.",
+ ORDER('cdc',2,"Arrange the steps that one row change goes through in a CDC pipeline.",
  ["Source database writes the change to its transaction log","Debezium reads the log and builds a change event","Kafka stores the event, partitioned by primary key","Stream job keeps the latest change per key","MERGE applies the batch to the warehouse table"],
  "Log, capture, transport, de-duplicate, apply."),
  BUG('stp',3,"The goal is to never lose an event. Click the faulty line.",
  ["for message in consumer:","    record = parse(message)","    consumer.commit()","    warehouse.upsert(record)"],2,"# move consumer.commit() AFTER warehouse.upsert(record)",
  "Committing first means a crash during the write skips the event."),
- BLANK('uber',1,"Keep each driver's location events in order.",
+ BLANK('uber',1,"Complete the code so that each driver's location events stay in order.",
 `producer.send("driver-locations", key=event["___"], value=event)`,
  [['driver_id']],"Events with the same key go to the same partition.")
 ];

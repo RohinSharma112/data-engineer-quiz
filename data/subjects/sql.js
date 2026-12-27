@@ -20,7 +20,7 @@ const TOPICS=[
   ['PostgreSQL docs – ROW_NUMBER / RANK / DENSE_RANK / NTILE','https://www.postgresql.org/docs/current/functions-window.html'],
   ['Mode – ROW_NUMBER, RANK, DENSE_RANK','https://mode.com/sql-tutorial/sql-window-functions/'],
   ['LeetCode – Database problems (free tier)','https://leetcode.com/problemset/database/']]},
- {id:'rc',name:'Recursive CTEs / Recursive Queries',res:[
+ {id:'rc',name:'Recursive CTEs',res:[
   ['PostgreSQL docs – WITH queries (recursive)','https://www.postgresql.org/docs/current/queries-with.html'],
   ['SQLite docs – Recursive CTEs','https://www.sqlite.org/lang_with.html'],
   ['Microsoft Learn – WITH common_table_expression','https://learn.microsoft.com/en-us/sql/t-sql/queries/with-common-table-expression-transact-sql']]},
@@ -66,7 +66,7 @@ const TOPICS=[
  {id:'pt',name:'Partitioning',res:[
   ['PostgreSQL docs – Table partitioning','https://www.postgresql.org/docs/current/ddl-partitioning.html'],
   ['Microsoft Learn – Partitioned tables and indexes','https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes']]},
- {id:'tt',name:'Temp Tables / Temporary Tables',res:[
+ {id:'tt',name:'Temporary Tables',res:[
   ['PostgreSQL docs – CREATE TABLE (TEMPORARY)','https://www.postgresql.org/docs/current/sql-createtable.html'],
   ['Microsoft Learn – CREATE TABLE (temporary tables)','https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql'],
   ['SQLite docs – CREATE TABLE (TEMP)','https://www.sqlite.org/lang_createtable.html']]},
@@ -102,7 +102,7 @@ LEFT JOIN orders o ON o.customer_id = c.id
 WHERE o.id IS NULL;`,
  ['Customers who have never placed an order','Customers who have placed at least one order','Every customer, with NULL order columns','Orders that have no matching customer'],
  'This is the classic LEFT JOIN anti-join: unmatched left rows come back with NULLs on the right, and the WHERE keeps only those.');
-Q('j',2,'What does this query effectively behave like, and why?',
+Q('j',2,'Which type of join does this query effectively behave like, and why?',
 `SELECT c.name, o.total
 FROM customers c
 LEFT JOIN orders o ON o.customer_id = c.id
@@ -114,8 +114,8 @@ Q('j',2,'Given `employees(emp_id, name, manager_id)`, which query lists EVERY em
   '`SELECT e.name, m.name FROM employees e INNER JOIN employees m ON e.manager_id = m.emp_id`',
   '`SELECT e.name, m.name FROM employees e LEFT JOIN employees m ON e.emp_id = m.manager_id`',
   '`SELECT e.name, m.name FROM employees e CROSS JOIN employees m WHERE e.manager_id = m.emp_id`'],
- 'A self join needs two aliases. LEFT JOIN keeps the CEO (manager_id NULL). Option 3 has the keys reversed (it lists subordinates), and options 2 and 4 drop the CEO.');
-Q('j',2,'Table A.id values: 1, 1, 2. Table B.id values: 1, 1, 3. How many rows does `A INNER JOIN B ON A.id = B.id` return?',null,
+ 'A self join needs two aliases. LEFT JOIN keeps the CEO (whose manager_id is NULL). Joining on `e.emp_id = m.manager_id` reverses the keys and lists subordinates instead, while INNER JOIN, or CROSS JOIN with a WHERE filter, drops the CEO.');
+Q('j',2,'Column A.id contains the values 1, 1 and 2, and column B.id contains 1, 1 and 3. How many rows does `A INNER JOIN B ON A.id = B.id` return?',null,
  ['4','2','3','5'],
  'Each of the two 1s in A pairs with each of the two 1s in B: 2 × 2 = 4. Values 2 and 3 have no match. Duplicate keys multiply rows.');
 Q('j',3,'Customer 7 has only \'pending\' orders. What happens to customer 7 in this query?',
@@ -146,7 +146,7 @@ FROM monthly;`,
 Q('w',2,'Why does `SELECT * FROM t WHERE ROW_NUMBER() OVER (ORDER BY id) = 1` fail?',null,
  ['Window functions are evaluated after WHERE, so they can\'t be used there – wrap in a subquery/CTE','ROW_NUMBER requires PARTITION BY','The = operator can\'t be used with window functions','ROW_NUMBER is not standard SQL'],
  'Logical order: FROM → WHERE → GROUP BY → HAVING → window functions → SELECT → ORDER BY. Filter on window results in an outer query/CTE (or use QUALIFY in Snowflake/BigQuery/Teradata).');
-Q('w',3,'x contains 10, 20, 30, 40. What is `a` for the row where x = 10?',
+Q('w',3,'Column x contains the values 10, 20, 30 and 40. What is `a` for the row where x = 10?',
 `SELECT x,
        AVG(x) OVER (ORDER BY x
                     ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS a
@@ -158,7 +158,7 @@ Q('w',3,'`LAST_VALUE(salary) OVER (PARTITION BY dept ORDER BY hire_date)` often 
  'The default frame (with ORDER BY) ends at the current row (and its peers), so the "last" value in the frame is the current one. Extend the frame to UNBOUNDED FOLLOWING.');
 
 /* ---------- RANKING ---------- */
-Q('r',1,'Scores ordered DESC: 100, 90, 90, 80. What does `RANK()` return?',null,
+Q('r',1,'Scores sorted in descending order are 100, 90, 90 and 80. What values does `RANK()` return for them?',null,
  ['1, 2, 2, 4','1, 2, 3, 4','1, 2, 2, 3','1, 1, 2, 3'],
  'RANK gives ties the same rank and then skips numbers (a gap): 1, 2, 2, 4.');
 Q('r',1,'Which function returns 1, 2, 2, 3 for scores 100, 90, 90, 80 (ties share a rank, no gaps)?',null,
@@ -170,15 +170,15 @@ Q('r',2,'`NTILE(4)` is applied to 10 ordered rows. How many rows land in each bu
 Q('r',2,'Two employees tie on salary. Which one does `ROW_NUMBER() OVER (ORDER BY salary DESC)` number first?',null,
  ['It is non-deterministic unless you add a tie-breaker column to ORDER BY','Both get 1','The one with the lower id, always','An error is raised'],
  'ROW_NUMBER always assigns unique numbers, but tied rows are ordered arbitrarily. Add a tie-breaker, e.g. `ORDER BY salary DESC, emp_id`.');
-Q('r',2,'You need the 2nd-highest salary in each department, INCLUDING everyone tied at that salary. Best approach?',null,
+Q('r',2,'You need the 2nd-highest salary in each department, INCLUDING everyone tied at that salary. What is the best approach?',null,
  ['DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) = 2, filtered in an outer query/CTE','ROW_NUMBER() … = 2','RANK() … = 2','LIMIT 1 OFFSET 1'],
  'DENSE_RANK has no gaps (so a 2nd value always exists) and keeps ties. RANK may skip 2 (1,1,3) and ROW_NUMBER would drop tied rows. LIMIT/OFFSET isn\'t per-group.');
-Q('r',3,'`PERCENT_RANK()` over 5 rows with distinct values: what is it for the 3rd-ranked row?',null,
+Q('r',3,'`PERCENT_RANK()` is applied to 5 rows with distinct values. What is its value for the 3rd-ranked row?',null,
  ['0.5','0.6','0.4','0.75'],
  'PERCENT_RANK = (rank − 1) / (rows − 1) = (3 − 1) / (5 − 1) = 0.5. The first row is always 0 and the last is 1.');
 
 /* ---------- RECURSIVE CTE ---------- */
-Q('rc',1,'A recursive CTE is made of:',null,
+Q('rc',1,'What is a recursive CTE made of?',null,
  ['An anchor (non-recursive) member combined by UNION ALL with a recursive member that references the CTE','Two independent SELECTs combined with INTERSECT','A subquery in FROM plus a HAVING clause','A WHILE loop and a cursor'],
  'The anchor seeds the first rows; the recursive member repeatedly joins to the previous iteration\'s output.');
 Q('rc',2,'When does a recursive CTE stop iterating?',null,
@@ -193,11 +193,11 @@ Q('rc',2,'What does this return?',
 SELECT SUM(x) FROM n;`,
  ['15','10','5','21'],
  'n produces 1,2,3,4,5 – the sum is 15.');
-Q('rc',2,'In SQL Server a recursive CTE needs more than 100 levels. What happens by default and how do you change it?',null,
+Q('rc',2,'In SQL Server, a recursive CTE needs more than 100 levels of recursion. What happens by default, and how do you change the limit?',null,
  ['Error 530 is raised; add OPTION (MAXRECURSION n) – 0 means unlimited','It is silently truncated at 100 rows','It switches to a temp table automatically','Nothing – there is no limit'],
  'The default MAXRECURSION is 100. Use `OPTION (MAXRECURSION 0)` with care – a cyclic graph would then loop forever.');
-Q('rc',3,'A graph contains a cycle (A → B → A) and the recursive query never ends. Which is a valid prevention?',null,
- ['Carry a path (array/string) and skip nodes already in it – or use PostgreSQL\'s CYCLE clause','Add ORDER BY to the outer query','Add DISTINCT to the outer SELECT','Add an index on the table'],
+Q('rc',3,'A graph contains a cycle (A → B → A) and the recursive query never ends. How can you prevent this?',null,
+ ['Track the visited path (as an array or string) and skip nodes already in it, or use PostgreSQL\'s CYCLE clause','Add ORDER BY to the outer query','Add DISTINCT to the outer SELECT','Add an index on the table'],
  'The cycle must be detected inside the recursion. Outer DISTINCT/ORDER BY run only after recursion has finished (if ever).');
 Q('rc',2,'Which join condition completes this org-chart traversal that computes each employee\'s depth?',
 `WITH RECURSIVE org AS (
@@ -225,7 +225,7 @@ Q('mc',2,'What is the scope of a CTE?',null,
 Q('mc',2,'Which statement about CTEs is FALSE?',null,
  ['A CTE always caches its result, so it is computed once and is always faster than a subquery','CTEs can make complex queries more readable','A CTE can be referenced several times in the main query','A non-recursive CTE may be inlined by the optimizer'],
  'Materialization depends on the engine. SQL Server generally re-expands a CTE at each reference; PostgreSQL 12+ may inline it. A CTE is not a performance guarantee.');
-Q('mc',3,'In PostgreSQL 12+, a non-recursive, side-effect-free CTE referenced only once is by default:',null,
+Q('mc',3,'In PostgreSQL 12+, what happens by default to a non-recursive, side-effect-free CTE that is referenced only once?',null,
  ['Inlined into the parent query (unless you specify MATERIALIZED)','Always materialized into a temp area','Executed first, as a separate plan','Rejected with an error'],
  'Before v12 CTEs were an optimization fence. Now you can force either behaviour with `MATERIALIZED` / `NOT MATERIALIZED`.');
 Q('mc',3,'What does this PostgreSQL statement do?',
@@ -248,15 +248,15 @@ Q('cs',2,'Which query returns employees earning more than the average of THEIR O
   '`SELECT * FROM emp WHERE salary > (SELECT AVG(salary) FROM emp)`',
   '`SELECT * FROM emp e WHERE salary > (SELECT AVG(salary) FROM emp GROUP BY dept_id)`',
   '`SELECT dept_id FROM emp GROUP BY dept_id HAVING salary > AVG(salary)`'],
- 'Option 2 uses the company-wide average, option 3 returns several rows (error), option 4 is invalid (salary is neither grouped nor aggregated).');
+ 'Comparing with `(SELECT AVG(salary) FROM emp)` uses the company-wide average. A subquery with `GROUP BY dept_id` returns several rows, which raises an error. `HAVING salary > AVG(salary)` is invalid because salary is neither grouped nor aggregated.');
 Q('cs',2,'Which query correctly returns customers with at least one order?',null,
  ['`SELECT * FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)`',
   '`SELECT * FROM customers c WHERE c.id = (SELECT customer_id FROM orders)`',
   '`SELECT * FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)`',
   '`SELECT * FROM customers c WHERE EXISTS (SELECT 1 FROM orders)`'],
- 'Option 4 is not correlated – it returns ALL customers if ANY order exists. Option 3 is the anti-join (customers without orders).');
-Q('cs',3,'`SELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)` returns zero rows even though some customers have no orders. Most likely cause?',null,
- ['orders.customer_id contains a NULL, so NOT IN evaluates to UNKNOWN – use NOT EXISTS','NOT IN can\'t be used with subqueries','orders has duplicate customer_ids','A missing DISTINCT'],
+ '`EXISTS (SELECT 1 FROM orders)` is not correlated, so it returns ALL customers if ANY order exists. `NOT EXISTS` is the anti-join (customers without orders).');
+Q('cs',3,'`SELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)` returns zero rows even though some customers have no orders. What is the most likely cause?',null,
+ ['orders.customer_id contains a NULL, so NOT IN evaluates to UNKNOWN – use NOT EXISTS','NOT IN can\'t be used with subqueries','The orders table has duplicate customer_id values','A missing DISTINCT'],
  '`x NOT IN (1, NULL)` = `x<>1 AND x<>NULL` → UNKNOWN. NOT EXISTS (or filtering NULLs) avoids the trap.');
 Q('cs',3,'Why can this query fail for some departments?',
 `SELECT *
@@ -266,7 +266,7 @@ WHERE salary = (SELECT salary
                 WHERE dept_id = e.dept_id);`,
  ['The scalar subquery returns more than one row for departments with several different salaries','Correlated subqueries are not allowed in WHERE','The alias e is out of scope','= cannot compare numeric values'],
  'A subquery used with `=` must return at most one row. Use an aggregate (MAX/AVG) or IN/ANY.');
-Q('cs',2,'A correlated subquery recomputes an aggregate for every row and is slow. Typical rewrite?',null,
+Q('cs',2,'A correlated subquery recomputes an aggregate for every row and is slow. How is it typically rewritten?',null,
  ['Join to a pre-aggregated derived table/CTE, or use a window function like AVG() OVER (PARTITION BY …)','Nest it inside more subqueries','Replace with SELECT *','Convert it to a cursor loop'],
  'Set-based rewrites let the optimizer aggregate once per group instead of once per row (although modern optimizers can sometimes decorrelate automatically).');
 
@@ -282,16 +282,21 @@ FROM sales
 GROUP BY prod;`,
  ['Conditional aggregation','Recursive unpivot','CROSS APPLY','A window frame'],
  'Works in every database, including those with no PIVOT keyword (MySQL, PostgreSQL, SQLite…).');
-Q('pv',3,'`sales` contains (A,Q1,10), (A,Q2,20), (B,Q1,5). Using the conditional-aggregation query above, what is q2 for product B?',null,
+Q('pv',3,'The `sales` table contains the rows (A,Q1,10), (A,Q2,20) and (B,Q1,5). What value does this query return in column `q2` for product B?',
+`SELECT prod,
+       SUM(CASE WHEN qtr = 'Q1' THEN amt END) AS q1,
+       SUM(CASE WHEN qtr = 'Q2' THEN amt END) AS q2
+FROM sales
+GROUP BY prod;`,
  ['NULL','0','5','Row B is omitted'],
  'The CASE yields NULL when the condition fails; SUM of only NULLs is NULL (not 0). Wrap in COALESCE(…, 0) if needed.');
-Q('pv',2,'In SQL Server, `PIVOT (SUM(amt) FOR qtr IN ([Q1],[Q2],[Q3],[Q4]))` – what is a key limitation?',null,
+Q('pv',2,'What is a key limitation of this SQL Server syntax: `PIVOT (SUM(amt) FOR qtr IN ([Q1],[Q2],[Q3],[Q4]))`?',null,
  ['The pivot column values must be listed explicitly; a dynamic list needs dynamic SQL','The IN list may be omitted to auto-detect values','The pivoted column must be numeric','No aggregate function is needed'],
  'The output columns must be known at compile time. For unknown/changing values you build the statement as a string.');
 Q('pv',2,'How does SQL Server\'s UNPIVOT treat NULL values in the source columns?',null,
  ['Rows with NULL values are dropped from the result','NULLs are converted to 0','It raises an error','NULLs are preserved as rows'],
  'If you need those rows, use CROSS APPLY (VALUES …) instead, which preserves NULLs.');
-Q('pv',2,'MySQL and SQLite have no UNPIVOT. One way to turn columns q1, q2, q3 into rows?',null,
+Q('pv',2,'MySQL and SQLite have no UNPIVOT. What is one way to turn the columns q1, q2 and q3 into rows?',null,
  ['UNION ALL of one SELECT per column (or CROSS JOIN LATERAL / VALUES where supported)','GROUP BY ROLLUP','Use LEAD() window function','SELECT DISTINCT'],
  'e.g. `SELECT id,\'q1\' AS qtr,q1 AS amt FROM t UNION ALL SELECT id,\'q2\',q2 FROM t …`.');
 
@@ -305,7 +310,7 @@ Q('mg',2,'In T-SQL MERGE, which clause deletes target rows that no longer exist 
 Q('mg',2,'Which MERGE clause inserts source rows that have no match in the target?',null,
  ['WHEN NOT MATCHED [BY TARGET] THEN INSERT','WHEN MATCHED THEN INSERT','WHEN NOT MATCHED BY SOURCE THEN INSERT','ON INSERT'],
  'No target match ⇒ the row is new ⇒ INSERT.');
-Q('mg',3,'SQL Server: "The MERGE statement attempted to UPDATE or DELETE the same row more than once." Cause?',null,
+Q('mg',3,'SQL Server raises the error "The MERGE statement attempted to UPDATE or DELETE the same row more than once." What causes it?',null,
  ['Multiple source rows match the same target row','A missing semicolon','A trigger on the target','Too many columns in the SET list'],
  'The source must be unique on the join key (dedupe it first, e.g. with ROW_NUMBER) or the outcome would be ambiguous.');
 Q('mg',3,'In a T-SQL `MERGE … OUTPUT $action, inserted.*, deleted.*`, what does `$action` return?',null,
@@ -329,7 +334,7 @@ DO UPDATE SET name = EXCLUDED.name;`,
 Q('up',2,'What is the MySQL upsert syntax?',null,
  ['`INSERT … ON DUPLICATE KEY UPDATE …`','`INSERT … ON CONFLICT … DO UPDATE`','`UPSERT INTO …`','`REPLACE ON MATCH …`'],
  'MySQL triggers the UPDATE on a PRIMARY KEY or UNIQUE violation. (`ON CONFLICT` is PostgreSQL/SQLite.)');
-Q('up',2,'`ON CONFLICT (email)` raises "there is no unique or exclusion constraint matching the ON CONFLICT specification". Fix?',null,
+Q('up',2,'`ON CONFLICT (email)` raises "there is no unique or exclusion constraint matching the ON CONFLICT specification". How do you fix it?',null,
  ['Create a UNIQUE constraint/index on email','Add a non-unique index on email','Switch to DO NOTHING','Run VACUUM'],
  'The conflict target must match a unique index/constraint – otherwise the database cannot detect a conflict.');
 Q('up',3,'What can go wrong with `IF EXISTS (SELECT …) UPDATE … ELSE INSERT …` under concurrency?',null,
@@ -349,7 +354,7 @@ Q('sp',2,'Which parameter modes exist in standard SQL / PostgreSQL procedures?',
 Q('sp',2,'What does `SET NOCOUNT ON` do in a T-SQL stored procedure?',null,
  ['Stops the "n rows affected" messages being sent, reducing network chatter','Disables COUNT() aggregation','Turns off transactions','Prevents rows from being counted for statistics'],
  'It does not change results or @@ROWCOUNT; it just suppresses the DONE_IN_PROC messages.');
-Q('sp',2,'Which is NOT a benefit of stored procedures?',null,
+Q('sp',2,'Which of these is NOT a benefit of stored procedures?',null,
  ['They remove the need for indexes','They encapsulate business logic server-side','Access can be granted via EXECUTE without table permissions','They reduce client/server round trips'],
  'Procedures do not replace indexes; poorly indexed tables are slow no matter how you call them.');
 Q('sp',3,'Which T-SQL construct handles runtime errors?',null,
@@ -360,7 +365,7 @@ Q('sp',3,'What is "parameter sniffing"?',null,
  'Mitigations: OPTION (RECOMPILE), OPTIMIZE FOR, local variables, or splitting logic for skewed data.');
 
 /* ---------- QUERY OPTIMIZATION ---------- */
-Q('qo',1,'UNION vs UNION ALL – which is generally faster, and why?',null,
+Q('qo',1,'Which is generally faster, UNION or UNION ALL, and why?',null,
  ['UNION ALL – it skips duplicate elimination (sort/hash)','UNION – it removes rows early','They perform identically','UNION ALL – because it sorts results'],
  'Use UNION ALL unless you truly need de-duplication.');
 Q('qo',2,'Which rewrite makes `WHERE YEAR(order_date) = 2024` sargable (index-friendly)?',null,
@@ -380,7 +385,7 @@ Q('qo',2,'Why avoid `SELECT *` in production queries?',null,
  'Select only the columns you need.');
 
 /* ---------- EXECUTION PLANS ---------- */
-Q('ep',1,'PostgreSQL: what is the difference between EXPLAIN and EXPLAIN ANALYZE?',null,
+Q('ep',1,'In PostgreSQL, what is the difference between EXPLAIN and EXPLAIN ANALYZE?',null,
  ['EXPLAIN shows the estimated plan; ANALYZE actually runs the query and adds real timings and row counts','They are identical','EXPLAIN runs the query; ANALYZE does not','ANALYZE only refreshes statistics'],
  'Compare estimated vs actual rows to find optimizer mistakes.');
 Q('ep',2,'You want the real plan of a DELETE in PostgreSQL. What is the safe way?',null,
@@ -395,15 +400,15 @@ Q('ep',2,'How does a hash join generally work?',null,
 Q('ep',3,'A plan shows estimated rows = 1 but actual rows = 500,000. What is the most likely reason?',null,
  ['Stale/missing statistics (or data skew) misled the optimizer','Too many indexes','The query is already optimal','The plan was cached'],
  'Bad cardinality estimates cause bad join/index choices. Update statistics (ANALYZE / UPDATE STATISTICS).');
-Q('ep',3,'A SQL Server plan shows an Index Seek followed by many Key Lookups. Typical remedy?',null,
+Q('ep',3,'A SQL Server plan shows an Index Seek followed by many Key Lookups. What is the typical remedy?',null,
  ['Add the missing columns as INCLUDE columns to make the index covering (or select fewer columns)','Drop the index','Add NOLOCK','Convert the table to a heap'],
  'Key Lookup = nonclustered index didn\'t contain all required columns, so each row goes back to the clustered index.');
 
 /* ---------- INDEXING ---------- */
-Q('ix',1,'(SQL Server) What is true of a clustered index?',null,
- ['It defines the logical order of the table\'s data; only one per table','Many per table','It is a separate structure holding only pointers','It can only be created on primary keys'],
+Q('ix',1,'In SQL Server, which statement about a clustered index is true?',null,
+ ['It defines the logical order of the table\'s data, and there can be only one per table','A table can have many of them','It is a separate structure holding only pointers','It can only be created on primary keys'],
  'Nonclustered indexes are separate structures that point back to the rows (many allowed).');
-Q('ix',2,'Index on (a, b, c). Which predicate can use it for an efficient seek?',null,
+Q('ix',2,'A table has an index on (a, b, c). Which predicate can use it for an efficient seek?',null,
  ['`WHERE a = 1 AND b = 2`','`WHERE b = 2 AND c = 3`','`WHERE c = 3`','`WHERE b = 2`'],
  'The leftmost-prefix rule: the index is sorted by a, then b, then c. Skipping the leading column makes it unsuitable for a seek.');
 Q('ix',2,'What is a covering index?',null,
@@ -412,7 +417,7 @@ Q('ix',2,'What is a covering index?',null,
 Q('ix',2,'What is the main cost of adding many indexes?',null,
  ['Slower INSERT/UPDATE/DELETE and more storage','Slower SELECTs','No cost at all','They stop transactions from committing'],
  'Every write must maintain every index.');
-Q('ix',3,'Query: `WHERE status = \'A\' AND created_at > \'2025-01-01\' ORDER BY created_at`. Best composite index?',null,
+Q('ix',3,'What is the best composite index for a query with `WHERE status = \'A\' AND created_at > \'2025-01-01\' ORDER BY created_at`?',null,
  ['(status, created_at)','(created_at, status)','(created_at) only','No index – a scan is best'],
  'Equality columns first, then the range/sort column. The index then returns rows already ordered by created_at.');
 Q('ix',3,'Which column is the poorest candidate for a standalone B-tree index?',null,
@@ -449,7 +454,7 @@ Q('pt',2,'Which scheme fits time-series data such as orders by month?',null,
 Q('pt',2,'What is partition pruning?',null,
  ['The optimizer skips partitions that cannot contain matching rows, based on predicates on the partition key','Deleting old partitions','Merging small partitions','Compressing partitions'],
  'Check plans for the number of partitions actually scanned.');
-Q('pt',3,'A table is partitioned by order_date, but a query filters only on customer_id. Effect?',null,
+Q('pt',3,'A table is partitioned by order_date, but a query filters only on customer_id. What is the effect?',null,
  ['No pruning – every partition must be searched (an index on customer_id may still help)','Automatically faster','The query fails','Pruning happens via customer_id'],
  'Partitioning helps only when queries filter on the partition key. Choose the key based on access patterns.');
 Q('pt',2,'Why do partitions help data archival?',null,
@@ -460,16 +465,16 @@ Q('pt',3,'On a PostgreSQL partitioned table, a PRIMARY KEY or UNIQUE constraint 
  'Uniqueness is enforced per partition, so the key must contain the partition columns.');
 
 /* ---------- TEMP TABLES ---------- */
-Q('tt',1,'(T-SQL) What is the difference between `#orders` and `##orders`?',null,
+Q('tt',1,'In T-SQL, what is the difference between `#orders` and `##orders`?',null,
  ['#orders is local to the creating session; ##orders is global and visible to all sessions','#orders is permanent; ##orders is temporary','There is no difference','##orders is local; #orders is global'],
  'Global temp tables vanish when the creating session ends and no one else is using them.');
 Q('tt',2,'When is a local temp table dropped?',null,
  ['Automatically when the session ends (or the creating stored procedure finishes), or earlier by DROP','Only when you drop it manually','At midnight','Never'],
  'Still, drop explicitly in long-running sessions to free tempdb space.');
-Q('tt',3,'(T-SQL) Temp table vs table variable – which statement is right?',null,
+Q('tt',3,'In T-SQL, which statement about temp tables and table variables is correct?',null,
  ['Temp tables get statistics and can be freely indexed, giving better plans for large sets; table variables historically estimate ~1 row','Table variables are always faster','Temp tables can\'t have indexes','They are identical'],
  'Use table variables for tiny row counts, temp tables for larger or reused intermediate results.');
-Q('tt',2,'PostgreSQL: what does `CREATE TEMP TABLE t (...) ON COMMIT DROP` do?',null,
+Q('tt',2,'In PostgreSQL, what does `CREATE TEMP TABLE t (...) ON COMMIT DROP` do?',null,
  ['Drops the table at the end of the current transaction','Drops it when the session ends','Prevents the transaction from committing','Makes the table permanent'],
  'Other options: `PRESERVE ROWS` (default) and `DELETE ROWS`.');
 Q('tt',2,'Which T-SQL statement creates AND populates a temp table in one step?',null,
@@ -495,7 +500,7 @@ INTO n
 USING p_id;`,
  ['Quotes the argument safely as an SQL identifier','Inserts an integer','Quotes it as a literal (that is %L)','Inserts the raw text unescaped (that is %s)'],
  '%I → identifier, %L → literal, %s → plain string. The `$1` placeholder is bound with USING.');
-Q('ds',3,'(T-SQL) Why does the final SELECT fail?',
+Q('ds',3,'In T-SQL, why does the final SELECT fail?',
 `EXEC('CREATE TABLE #t (id int)');
 SELECT * FROM #t;`,
  ['A temp table created inside the dynamic batch is dropped when that batch ends','A GO is missing','# is not allowed in dynamic SQL','Temp tables must be ##'],
@@ -511,16 +516,16 @@ Q('j',1,"How many rows does a CROSS JOIN of a 4-row table and a 5-row table prod
 Q('j',2,"Which pattern finds rows in A with no match in B?",null,
  ["`A LEFT JOIN B ON ... WHERE B.id IS NULL`","`A INNER JOIN B ON ... WHERE B.id IS NULL`","`A CROSS JOIN B`","`A LEFT JOIN B ON ... AND B.id IS NULL`"],
  "This is an anti-join. `NOT EXISTS` is an equally good form.");
-Q('w',1,"Which clause defines the groups a window function works within?",null,
+Q('w',1,"Which clause defines the groups that a window function works within?",null,
  ["`PARTITION BY`","`GROUP BY`","`HAVING`","`LIMIT`"],
- "Unlike GROUP BY, rows are not collapsed.");
+ "Unlike GROUP BY, it does not collapse the rows.");
 Q('w',2,"Which function returns the value from the next row in the window order?",null,
  ["`LEAD`","`LAG`","`FIRST_VALUE`","`NTILE`"],
  "`LAG` looks backwards.");
 Q('r',1,"Which function gives every row a unique sequential number within its partition?",null,
  ["`ROW_NUMBER()`","`RANK()`","`DENSE_RANK()`","`COUNT(*)`"],
  "Add a tie-breaker to ORDER BY for deterministic results.");
-Q('r',2,"Which keeps only the latest row per customer?",null,
+Q('r',2,"Which approach keeps only the latest row for each customer?",null,
  ["Number rows with `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC)` and filter to 1","`GROUP BY customer_id` while selecting all columns","`ORDER BY created_at DESC LIMIT 1`","`SELECT DISTINCT *`"],
  "This is the standard de-duplication pattern.");
 Q('rc',1,"Which keyword starts a CTE, including a recursive one?",null,
@@ -568,20 +573,20 @@ Q('sp',2,"Why pass values as parameters to a procedure instead of building SQL s
 Q('qo',1,"Which clause filters rows before aggregation?",null,
  ["`WHERE`","`HAVING`","`ORDER BY`","`LIMIT`"],
  "Filtering early reduces the rows that must be grouped.");
-Q('qo',2,"Which is often the first thing to check for a slow query?",null,
+Q('qo',2,"What should you usually check first when a query is slow?",null,
  ["Its execution plan","The table's comment","The column order in SELECT","The length of the table name"],
  "The plan shows scans, joins and row estimates.");
 Q('ep',1,"What does a sequential (table) scan do?",null,
  ["Reads every row of the table","Reads only the index root","Sorts the table first","Reads one random row"],
  "It can be the best choice when most rows are needed.");
 Q('ep',2,"Which join algorithm suits a small outer input with an indexed inner table?",null,
- ["Nested loop","Merge join with sorting both","Hash join of two huge inputs","Cross join"],
+ ["Nested loop","Merge join, sorting both inputs first","Hash join of two huge inputs","Cross join"],
  "Each outer row does a cheap index lookup.");
 Q('ix',1,"What is the main purpose of an index?",null,
  ["To find rows faster without scanning the whole table","To encrypt a table","To back up data","To enforce column order"],
  "The cost is extra storage and slower writes.");
 Q('ix',2,"Why might the optimiser ignore an index?",null,
- ["The predicate matches a large share of the table, so a scan is cheaper","Indexes only work on Mondays","The query uses a WHERE clause","The table has a primary key"],
+ ["The predicate matches a large share of the table, so a scan is cheaper","Indexes can only be used on primary key columns","The query uses a WHERE clause","The table has a primary key"],
  "Functions on the column and stale statistics are other causes.");
 Q('tx',1,"Which command permanently saves the changes of a transaction?",null,
  ["`COMMIT`","`ROLLBACK`","`SAVEPOINT`","`BEGIN`"],
@@ -601,8 +606,8 @@ Q('tt',1,"Who can see a local temporary table?",null,
 Q('tt',2,"Why might you index a temp table?",null,
  ["To speed up later joins or lookups on a large intermediate result","It is mandatory","To make it permanent","To share it with all users"],
  "Unlike a CTE, a temp table can have indexes and statistics.");
-Q('ds',1,"Dynamic SQL is most useful when...",null,
- ["Object names or the query shape are not known until run time","A query never changes","No database is available","You want to avoid parameters"],
+Q('ds',1,"When is dynamic SQL most useful?",null,
+ ["When object names or the structure of the query are not known until run time","When the query never changes","When no database is available","When you want to avoid parameters"],
  "Use static SQL when it can express the need.");
 Q('ds',2,"How should a user-supplied table name be handled in T-SQL dynamic SQL?",null,
  ["Validate it against an allow-list and wrap it with `QUOTENAME`","Concatenate it directly","Bind it as an ordinary `@` parameter in FROM","Convert it to upper case"],
@@ -614,7 +619,7 @@ const CFG={
  copy:`SQL knowledge test`,
  expert:'You handle the tricky edge cases. Time to mentor or tackle vendor-specific internals.',
  foot:`Questions are original and written around concepts covered in the free docs/tutorials linked per topic (PostgreSQL, Microsoft Learn, SQLite, MySQL, W3Schools, Use The Index Luke…). Dialect-specific questions say which database they apply to.`,
- note:`Your list repeated some items – <b>Temp Tables / Temporary Tables</b> and <b>Dynamic SQL</b> were each listed twice, and <b>Recursive CTE / Recursive Queries</b> overlap – so they are merged into ${TOPICS.length} distinct topics.`
+ note:`This subject covers ${TOPICS.length} topics. Some questions apply to one database only, such as PostgreSQL or SQL Server, and say so.`
 };
 
 /* ============================================================
@@ -676,7 +681,7 @@ FROM (
 ) x
 WHERE rn = 1`,
  "One row per key stops MERGE failing on multiple matches.","ROW_NUMBER ordered by updated_at descending."),
- SQLQ('pv',2,"For each `customer_id` with orders, return `paid_orders` and `cancelled_orders` as two columns (in that order).",
+ SQLQ('pv',2,"For each `customer_id` with orders, return two columns, `paid_orders` and `cancelled_orders`, in that order.",
  `SELECT customer_id,
        SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid_orders,
        SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_orders

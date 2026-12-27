@@ -57,7 +57,7 @@ Q('ar',1,"What are the two main node roles in a Trino cluster?",null,
 Q('ar',1,"Which statement best describes Trino?",null,
  ["A distributed SQL query engine that queries data where it lives; it has no storage of its own","A distributed database that stores all your data","A batch ETL framework based on MapReduce","A message broker"],
  "Trino separates compute from storage. Data stays in object storage, databases or other systems accessed via connectors. (Trino was formerly called PrestoSQL.)");
-Q('ar',2,"Order the Trino execution model from the logical to the smallest unit of work:",null,
+Q('ar',2,"Which of these lists Trino's units of execution in order, from the largest to the smallest?",null,
  ["Query → stage → task → split → driver → operator","Query → split → stage → task → driver","Stage → query → operator → task","Task → query → stage → driver"],
  "The coordinator builds stages from the plan. Each stage is run as parallel tasks on workers. Tasks process splits through pipelines of operators.");
 Q('ar',2,"What is a split?",null,
@@ -130,13 +130,13 @@ Q('co',2,"Do all connectors support writes?",null,
  "Check the connector's docs for supported SQL statements.");
 
 /* ---------- DISTRIBUTED QUERY PLANNING ---------- */
-Q('dp',1,"Which describes the planning flow in Trino?",null,
+Q('dp',1,"Which of these describes how Trino plans a query?",null,
  ["Parse and analyze the SQL → logical plan → optimize → split into plan fragments (stages) → schedule tasks on workers","Compile to MapReduce jobs, then submit","Send the SQL to each worker unchanged","Translate to Spark and run there"],
  "Use `EXPLAIN (TYPE DISTRIBUTED)` to see the fragments.");
-Q('dp',2,"Plan fragments exchange data through exchanges. Which exchange type sends a copy of the data to every worker, as used for a small broadcast join table?",null,
+Q('dp',2,"Plan fragments pass data to each other through exchanges. Which exchange type sends a copy of the data to every worker, for example for a small table in a broadcast join?",null,
  ["REPLICATE","REPARTITION","GATHER","MERGE"],
  "REPARTITION hash-distributes rows by key; GATHER collects results to a single node (for example the final stage).");
-Q('dp',2,"What are the two join distribution strategies, and what is the session property to choose?",null,
+Q('dp',2,"What are the two join distribution strategies, and which session property chooses between them?",null,
  ["PARTITIONED (hash-partition both sides) and BROADCAST (replicate the build side); `join_distribution_type`, default AUTOMATIC","SORT_MERGE and HASH; `join_algorithm`","LOCAL and REMOTE; `join_location`","COLOCATED and SHUFFLED; `join_mode`"],
  "AUTOMATIC lets the cost-based optimizer decide using table statistics.");
 Q('dp',2,"In a hash join, which side does Trino build the hash table from?",null,
@@ -174,7 +174,7 @@ Q('op',3,"What is dynamic filtering?",null,
 Q('op',2,"You only need a rough number of distinct users out of billions of rows. Which rewrite is usually much cheaper?",null,
  ["`SELECT approx_distinct(user_id) FROM t`","`SELECT count(DISTINCT user_id) FROM t`","`SELECT count(*) FROM (SELECT user_id FROM t ORDER BY user_id)`","`SELECT user_id FROM t` and count in the client"],
  "Exact distinct counts need memory proportional to the number of distinct values; HyperLogLog uses a small fixed amount.");
-Q('op',2,"A query fails with \"exceeded per-node memory limit\". Which is a reasonable first step?",null,
+Q('op',2,"A query fails with \"exceeded per-node memory limit\". What is a reasonable first step?",null,
  ["Reduce the data processed (filters, only needed columns), fix join order/strategy via statistics, or raise memory limits or enable spilling","Restart the coordinator and retry","Increase `join_distribution_type` to a higher number","Delete the catalog"],
  "Spilling to local disk (`spill-enabled`) trades speed for the ability to run bigger operators.");
 Q('op',3,"Which feature helps reduce repeated reads of hot data from remote object storage on workers (in recent releases)?",null,
@@ -242,7 +242,7 @@ Q('dp',2,"Why is a partitioned join preferred when both inputs are large?",null,
 Q('dp',3,"What limits the memory use of a broadcast join?",null,
  ["The build side must fit in memory on every worker","The probe side must fit on the coordinator","The number of catalogs","The client's screen size"],
  "If it is too large, use a partitioned join.");
-Q('op',1,"Why select only the columns you need instead of `SELECT *`?",null,
+Q('op',1,"Why should you select only the columns you need instead of using `SELECT *`?",null,
  ["Columnar sources can skip reading the other columns","It changes the join type","It adds indexes","It disables memory limits"],
  "Less data read means faster queries and less memory.");
 Q('op',1,"Which command shows collected statistics for a table?",null,
@@ -271,18 +271,18 @@ const CFG={
    HANDS-ON LABS
    ============================================================ */
 const HANDS=[
- BLANK('qe',1,"Use the fast approximate distinct count.",
+ BLANK('qe',1,"Complete the query using the fast approximate distinct count function.",
 `SELECT ___(user_id) FROM lake.web.events;`,
  [['approx_distinct']],"It uses HyperLogLog and a small, fixed amount of memory.",true),
- BLANK('qe',2,"Turn an array column into rows.",
+ BLANK('qe',2,"Complete the query to turn an array column into rows.",
 `SELECT o.id, t.tag
 FROM hive.sales.orders o
 CROSS JOIN ___(o.tags) AS t(___);`,
  [['UNNEST'],['tag']],"`UNNEST` expands each array element into its own row.",true),
- BUG('op',2,"The table is partitioned by `dt` (DATE) but the query reads every partition. Click the cause.",
+ BUG('op',2,"The table is partitioned by `dt` (DATE) but the query reads every partition. Click the line that causes this.",
  ["SELECT count(*)","FROM lake.web.events","WHERE date_format(dt, '%Y-%m') = '2026-01'"],2,"WHERE dt >= DATE '2026-01-01' AND dt < DATE '2026-02-01'",
  "Compare the raw partition column with a range so partitions can be pruned."),
- SQLQ('qe',2,"Return `name` and `total` paid for the top 2 customers, highest first.",
+ SQLQ('qe',2,"Return `name` and `total` (the amount paid) for the two customers who paid the most, highest first.",
  `SELECT c.name, SUM(o.amount) AS total
 FROM customers c
 JOIN orders o ON o.customer_id = c.id
@@ -291,7 +291,7 @@ GROUP BY c.id, c.name
 ORDER BY total DESC
 LIMIT 2`,
  "Trino uses the same standard join, group, order and limit.","Join, group, sort descending, limit.",true),
- ORDER('dp',2,"Follow a query through Trino.",
+ ORDER('dp',2,"Arrange the steps that a query goes through in Trino.",
  ["Coordinator parses and analyses the SQL","Optimizer builds the logical plan","Plan is cut into stages at exchange boundaries","Tasks are scheduled on workers and given splits","Results are gathered and returned to the client"],
  "Stages are separated wherever data must move between workers.")
 ];
