@@ -1,0 +1,31 @@
+/* Animations */
+/* effects */
+.pt{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:60}
+.float{position:fixed;pointer-events:none;z-index:60;color:var(--ok);font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.confetti{z-index:55}
+.stage{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:50}
+.stage>div{background:var(--card);color:var(--ink);border:2px solid var(--brand);border-radius:24px;padding:22px 36px;text-align:center;font-size:24px;font-weight:800;box-shadow:0 20px 60px rgba(0,0,0,.35);max-width:88vw}
+.stage span{display:block;font-size:56px;line-height:1.2}
+.stage small{display:block;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stage.fire>div{border-color:var(--warn)}
+.splash{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:hidden;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 50% 42%,hsl(var(--h) 75% 40%),hsl(calc(var(--h) + 40) 70% 16%))}
+.splash h2{font-size:34px;margin:14px 0 0}
+.sp-icon{font-size:76px;width:140px;height:140px;border-radius:40px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.sp-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px;margin-top:18px}
+.sp-chips span{background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:650}
+#party{max-width:none;max-height:none;width:100vw;height:100vh;border:0;border-radius:0;padding:0;overflow:hidden;background:transparent;color:#fff}
+#party[open]{display:grid;place-items:center}
+#party::backdrop{background:radial-gradient(circle,hsl(var(--h) 70% 30% /.96),rgba(5,8,20,.97))}
+.rays{position:absolute;width:180vmax;height:180vmax;left:50%;top:50%;margin:-90vmax 0 0 -90vmax;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,215,90,.14) 0 9deg,transparent 9deg 18deg);animation:spin 24s linear infinite}
+.pbox{position:relative;text-align:center;padding:20px}
+.trophy{font-size:120px;line-height:1.15;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,210,70,.8))}
+.pbig{font-size:clamp(34px,7vw,62px);font-weight:900;letter-spacing:.02em;background:linear-gradient(90deg,#ffe27a,#ffb02e,#fff3b0,#ffb02e,#ffe27a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.2s linear infinite}
+.pbox p{font-size:18px}
+.stars{font-size:38px;margin:6px 0 18px}
+
+@keyframes pop-in{from{opacity:0;scale:.6;translate:0 18px}}
+@keyframes bob{50%{translate:0 -9px}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes shine{to{background-position:300% 0}}

@@ -1,0 +1,8 @@
+@media(max-width:640px){
+  .sgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .subj{padding:14px}.sfoot{flex-direction:column;align-items:flex-start;gap:6px}
+  .att{grid-template-columns:auto 1fr auto}.att .badge{display:none}
+  .trow2{grid-template-columns:1fr 70px 40px}
+  .topics{grid-template-columns:1fr}
+}
+@media(max-width:420px){.sgrid{grid-template-columns:1fr}}

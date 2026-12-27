@@ -1,0 +1,45 @@
+/* quiz extras */
+.tag.lab{background:var(--tint);color:var(--brand)}
+.opt{animation:slide .25s ease backwards;animation-delay:calc(var(--i) * 45ms)}
+.opt.right,.opt.wrong{animation-delay:0s}
+.opt.right{animation-name:pop}.opt.wrong{animation-name:shake}
+.codebox{background:var(--code);color:var(--codeink);border-radius:12px;padding:8px;overflow-x:auto}
+.line{display:flex;gap:12px;width:100%;min-width:max-content;text-align:left;background:none;border:1.5px solid transparent;border-radius:8px;padding:5px 8px;color:inherit;white-space:pre;font:13.5px/1.55 ui-monospace,"Cascadia Code",Consolas,monospace}
+.line:hover:not(:disabled){background:rgba(255,255,255,.09);border-color:var(--brand2)}
+.line:disabled{cursor:default;color:inherit}
+.line .ln{opacity:.45;min-width:18px;text-align:right}
+.line.sel{background:rgba(120,160,255,.25)}
+.line.right{background:rgba(40,190,110,.3);border-color:#3ecf8e;animation:pop .35s}
+.line.wrong{background:rgba(235,80,70,.3);border-color:#ff7b72;animation:shake .35s}
+pre.blanks{white-space:pre;line-height:2.2}
+.blanks input{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-bottom:2px solid var(--brand2);border-radius:6px;padding:1px 8px;max-width:100%}
+.blanks input:focus{outline:2px solid var(--brand2)}
+.blanks input.blank-ok{background:rgba(40,190,110,.4);border-color:#3ecf8e;animation:pop .35s}
+.blanks input.blank-no{background:rgba(235,80,70,.4);border-color:#ff7b72;animation:shake .35s}
+.order{list-style:none;padding:0;margin:8px 0 14px}
+.order li{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px 6px 10px;margin-top:6px;transition:border-color .15s}
+.order li[draggable]{cursor:grab}
+.order li:hover{border-color:var(--brand)}
+.order li code{flex:1;min-width:0;background:none;white-space:pre-wrap;padding:2px 0}
+.order li.over{border-color:var(--brand);border-style:dashed;background:var(--tint)}
+.order li.dragging{opacity:.4}
+.order li.right{border-color:var(--ok);background:var(--okbg)}
+.order li.wrong{border-color:var(--bad);background:var(--badbg)}
+.grip{color:var(--muted)}
+.mv{display:flex;gap:4px;flex:none}
+.mv button{width:30px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:11px}
+.mv button:disabled{opacity:.3;cursor:default}
+.schema{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tbl{text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 12px;font-size:13px}
+.tbl:hover{border-color:var(--brand)}
+.tbl span{display:block;color:var(--muted);font:12px ui-monospace,Consolas,monospace}
+textarea{width:100%;resize:vertical;background:var(--code);color:var(--codeink);border:2px solid transparent;border-radius:12px;padding:14px;font:14px/1.6 ui-monospace,"Cascadia Code",Consolas,monospace;tab-size:2}
+textarea:focus{border-color:var(--brand);outline:0}
+.grid{margin-top:10px;font:13px ui-monospace,Consolas,monospace}
+.grid th,.grid td{border:1px solid var(--line);padding:4px 12px}
+.grid th{background:var(--soft)}
+.grid tr{animation:slide .25s ease backwards}
+.sqlerr{margin-top:10px;background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px 14px;font:13px ui-monospace,Consolas,monospace}
+.hintbox{font-size:14px}.hintbox summary{font-weight:650}
+.a pre{margin:6px 0;color:var(--codeink)}
+.star{display:inline-block;animation:pop-in .6s .4s cubic-bezier(.2,.9,.3,2) backwards}
