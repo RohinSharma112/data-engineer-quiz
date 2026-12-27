@@ -17,7 +17,8 @@ Open `index.html` in a browser. There is nothing to install.
 
 ## Players and history
 
-A name is asked for before every quiz. Each attempt is saved under that name, tagged with
+A name is asked for when none is set: on opening the page, or when starting a quiz if it was
+skipped. It is then remembered. Each attempt is saved under that name, tagged with
 practice or test, question types, difficulty and topics. Scores and mastery are per person,
 and the 👤 button at the top switches person. Delete buttons appear only on your own attempts.
 

@@ -6,7 +6,7 @@ document.body.insertAdjacentHTML('afterbegin',`<header class="top"><div>
   <button class="btn ghost sm" id="player" title="Switch player"></button><button class="btn ghost sm" id="homeBtn">🏠 Home</button><button class="btn ghost sm" id="theme"></button></div></header>
   <dialog id="dlg" class="ask"><h2 id="dlgT"></h2><p class="muted" id="dlgM"></p>
   <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn sec" id="dlgNo">Cancel</button><button class="btn" id="dlgOk"></button></div></dialog>
-  <dialog id="who" class="ask" aria-labelledby="whoT"><form id="whoForm"><h2 id="whoT"></h2><p class="muted small">Your history is saved under this name.</p>
+  <dialog id="who" class="ask" aria-labelledby="whoT"><form id="whoForm"><h2 id="whoT"></h2><p class="muted small">Your history is saved under this name. Use 👤 at the top to switch person.</p>
   <input id="whoName" class="field" maxlength="30" autocomplete="off" placeholder="Enter your name" aria-label="Your name">
   <div class="row" id="whoList" style="margin-top:10px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn sec" id="whoNo">Cancel</button><button class="btn" id="whoOk"></button></div></form></dialog>

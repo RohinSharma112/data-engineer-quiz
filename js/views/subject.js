@@ -82,7 +82,7 @@ function setupTab(s,body){
   const upd=()=>{
     const n=poolOf(s,st).length,c=st.cap==='all'?n:Math.min(n,+st.cap),h=poolOf(s,st,'hands').length;
     $('#count').textContent=`${c} question${c===1?'':'s'}`;
-    $('#countSub').textContent=c?`${st.sel.length} topic${st.sel.length===1?'':'s'} · ${st.instant?'practice':'test'} mode`:'Pick a topic, difficulty and type';
+    $('#countSub').textContent=c?`${player?'👤 '+player+' · ':''}${st.sel.length} topic${st.sel.length===1?'':'s'} · ${st.instant?'practice':'test'} mode`:'Pick a topic, difficulty and type';
     $('#selN').textContent=`${st.sel.length}/${s.topics.length}`;
     $('#start').disabled=!c;$('#lab').disabled=!h;$('#lab').textContent=`🧪 Hands-on lab (${h})`;
   };
